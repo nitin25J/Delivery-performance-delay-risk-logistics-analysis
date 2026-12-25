@@ -1,0 +1,13 @@
+scope,metric,count,mean,median,std,min,q25,q75,max
+All Records,Days for shipping (real),180519,3.4977,3.0,1.6237,0.0,2.0,5.0,6.0
+All Records,Days for shipment (scheduled),180519,2.9318,4.0,1.3744,0.0,2.0,4.0,4.0
+All Records,duration_diff (real - scheduled),180519,0.5658,1.0,1.491,-2.0,0.0,1.0,4.0
+All Records,positive_delay_days (duration_diff > 0),103400,1.6167,1.0,0.882,1.0,1.0,2.0,4.0
+Non-Canceled Records,Days for shipping (real),172765,3.4986,3.0,1.6234,0.0,2.0,5.0,6.0
+Non-Canceled Records,Days for shipment (scheduled),172765,2.9331,4.0,1.3734,0.0,2.0,4.0,4.0
+Non-Canceled Records,duration_diff (real - scheduled),172765,0.5655,1.0,1.4932,-2.0,0.0,1.0,4.0
+Non-Canceled Records,positive_delay_days (duration_diff > 0),98977,1.6182,1.0,0.8825,1.0,1.0,2.0,4.0
+Canceled Records,Days for shipping (real),7754,3.4767,3.0,1.6298,0.0,2.0,5.0,6.0
+Canceled Records,Days for shipment (scheduled),7754,2.9039,4.0,1.3973,0.0,2.0,4.0,4.0
+Canceled Records,duration_diff (real - scheduled),7754,0.5727,1.0,1.4394,-2.0,0.0,1.0,4.0
+Canceled Records,positive_delay_days (duration_diff > 0),4423,1.5844,1.0,0.8704,1.0,1.0,2.0,4.0

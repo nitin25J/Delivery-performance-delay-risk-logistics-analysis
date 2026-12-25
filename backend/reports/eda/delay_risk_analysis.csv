@@ -1,0 +1,31 @@
+scope,metric_type,late_delivery_risk,duration_class,record_count,denominator,percentage_of_scope
+All Records,crosstab_cell,0,Early,43366,180519,24.02
+All Records,crosstab_cell,0,On Time,33753,180519,18.7
+All Records,crosstab_cell,0,Delayed,4423,180519,2.45
+All Records,crosstab_cell,1,Early,0,180519,0.0
+All Records,crosstab_cell,1,On Time,0,180519,0.0
+All Records,crosstab_cell,1,Delayed,98977,180519,54.83
+All Records,agreements_delayed_eq_risk1,ALL,ALL,176096,180519,97.55
+All Records,disagreements_total,ALL,ALL,4423,180519,2.45
+All Records,disagreement_delayed_but_risk0,ALL,ALL,4423,180519,2.45
+All Records,disagreement_not_delayed_but_risk1,ALL,ALL,0,180519,0.0
+Non-Canceled Records,crosstab_cell,0,Early,41592,172765,24.07
+Non-Canceled Records,crosstab_cell,0,On Time,32196,172765,18.64
+Non-Canceled Records,crosstab_cell,0,Delayed,0,172765,0.0
+Non-Canceled Records,crosstab_cell,1,Early,0,172765,0.0
+Non-Canceled Records,crosstab_cell,1,On Time,0,172765,0.0
+Non-Canceled Records,crosstab_cell,1,Delayed,98977,172765,57.29
+Non-Canceled Records,agreements_delayed_eq_risk1,ALL,ALL,172765,172765,100.0
+Non-Canceled Records,disagreements_total,ALL,ALL,0,172765,0.0
+Non-Canceled Records,disagreement_delayed_but_risk0,ALL,ALL,0,172765,0.0
+Non-Canceled Records,disagreement_not_delayed_but_risk1,ALL,ALL,0,172765,0.0
+Canceled Records,crosstab_cell,0,Early,1774,7754,22.88
+Canceled Records,crosstab_cell,0,On Time,1557,7754,20.08
+Canceled Records,crosstab_cell,0,Delayed,4423,7754,57.04
+Canceled Records,crosstab_cell,1,Early,0,7754,0.0
+Canceled Records,crosstab_cell,1,On Time,0,7754,0.0
+Canceled Records,crosstab_cell,1,Delayed,0,7754,0.0
+Canceled Records,agreements_delayed_eq_risk1,ALL,ALL,3331,7754,42.96
+Canceled Records,disagreements_total,ALL,ALL,4423,7754,57.04
+Canceled Records,disagreement_delayed_but_risk0,ALL,ALL,4423,7754,57.04
+Canceled Records,disagreement_not_delayed_but_risk1,ALL,ALL,0,7754,0.0

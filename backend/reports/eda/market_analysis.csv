@@ -1,0 +1,6 @@
+Market,total_records,non_canceled_records,canceled_records,canceled_pct_of_total,early_non_canceled,on_time_non_canceled,delayed_non_canceled,early_pct_non_canceled,on_time_pct_non_canceled,delayed_pct_non_canceled,early_canceled,on_time_canceled,delayed_canceled,avg_actual_days_non_canceled,avg_scheduled_days_non_canceled,mean_duration_diff_non_canceled,median_duration_diff_non_canceled,avg_positive_delay_non_canceled,positive_delay_denominator,risk_1_all,risk_0_all,risk_1_pct_all,risk_1_non_canceled,risk_0_non_canceled,risk_1_pct_non_canceled
+Europe,50252,48090,2162,4.3,11604,8743,27743,24.13,18.18,57.69,469,447,1246,3.486,2.916,0.569,1.0,1.618,27743,27743,22509,55.21,27743,20347,57.69
+USCA,25799,24627,1172,4.54,5831,4658,14138,23.68,18.91,57.41,300,266,606,3.488,2.913,0.575,1.0,1.62,14138,14138,11661,54.8,14138,10489,57.41
+Pacific Asia,41260,39585,1675,4.06,9473,7400,22712,23.93,18.69,57.38,396,342,937,3.504,2.935,0.569,1.0,1.622,22712,22712,18548,55.05,22712,16873,57.38
+LATAM,51594,49309,2285,4.43,12039,9226,28044,24.42,18.71,56.87,500,409,1376,3.51,2.955,0.554,1.0,1.618,28044,28044,23550,54.36,28044,21265,56.87
+Africa,11614,11154,460,3.96,2645,2169,6340,23.71,19.45,56.84,109,93,258,3.509,2.947,0.562,1.0,1.605,6340,6340,5274,54.59,6340,4814,56.84

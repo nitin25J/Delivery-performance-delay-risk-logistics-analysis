@@ -10,6 +10,9 @@ dataset/processed/*
 # Allow aggregate Phase 2 data quality metadata report (verified free of customer PII)
 !backend/reports/phase2/data_quality_report.csv
 
+# Allow aggregate Phase 3 EDA summary CSVs (verified free of customer PII)
+!backend/reports/eda/*.csv
+
 # Environment variables and secrets
 .env
 .env.*

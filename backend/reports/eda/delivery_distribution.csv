@@ -1,0 +1,83 @@
+dimension,scope,category,record_count,denominator,percentage
+duration_class,All Records,Early,43366,180519,24.02
+duration_class,All Records,On Time,33753,180519,18.7
+duration_class,All Records,Delayed,103400,180519,57.28
+Late_delivery_risk,All Records,0,81542,180519,45.17
+Late_delivery_risk,All Records,1,98977,180519,54.83
+duration_diff_days,All Records,-2,21666,180519,12.0
+duration_diff_days,All Records,-1,21700,180519,12.02
+duration_diff_days,All Records,0,33753,180519,18.7
+duration_diff_days,All Records,1,60647,180519,33.6
+duration_diff_days,All Records,2,28718,180519,15.91
+duration_diff_days,All Records,3,7052,180519,3.91
+duration_diff_days,All Records,4,6983,180519,3.87
+actual_shipping_days,All Records,0,5080,180519,2.81
+actual_shipping_days,All Records,1,4657,180519,2.58
+actual_shipping_days,All Records,2,56618,180519,31.36
+actual_shipping_days,All Records,3,28765,180519,15.93
+actual_shipping_days,All Records,4,28513,180519,15.8
+actual_shipping_days,All Records,5,28163,180519,15.6
+actual_shipping_days,All Records,6,28723,180519,15.91
+scheduled_shipping_days,All Records,0,9737,180519,5.39
+scheduled_shipping_days,All Records,1,27814,180519,15.41
+scheduled_shipping_days,All Records,2,35216,180519,19.51
+scheduled_shipping_days,All Records,4,107752,180519,59.69
+duration_class,Non-Canceled Records,Early,41592,172765,24.07
+duration_class,Non-Canceled Records,On Time,32196,172765,18.64
+duration_class,Non-Canceled Records,Delayed,98977,172765,57.29
+Late_delivery_risk,Non-Canceled Records,0,73788,172765,42.71
+Late_delivery_risk,Non-Canceled Records,1,98977,172765,57.29
+duration_diff_days,Non-Canceled Records,-2,20873,172765,12.08
+duration_diff_days,Non-Canceled Records,-1,20719,172765,11.99
+duration_diff_days,Non-Canceled Records,0,32196,172765,18.64
+duration_diff_days,Non-Canceled Records,1,57957,172765,33.55
+duration_diff_days,Non-Canceled Records,2,27551,172765,15.95
+duration_diff_days,Non-Canceled Records,3,6772,172765,3.92
+duration_diff_days,Non-Canceled Records,4,6697,172765,3.88
+actual_shipping_days,Non-Canceled Records,0,4839,172765,2.8
+actual_shipping_days,Non-Canceled Records,1,4454,172765,2.58
+actual_shipping_days,Non-Canceled Records,2,54205,172765,31.37
+actual_shipping_days,Non-Canceled Records,3,27478,172765,15.9
+actual_shipping_days,Non-Canceled Records,4,27297,172765,15.8
+actual_shipping_days,Non-Canceled Records,5,27003,172765,15.63
+actual_shipping_days,Non-Canceled Records,6,27489,172765,15.91
+scheduled_shipping_days,Non-Canceled Records,0,9293,172765,5.38
+scheduled_shipping_days,Non-Canceled Records,1,26513,172765,15.35
+scheduled_shipping_days,Non-Canceled Records,2,33806,172765,19.57
+scheduled_shipping_days,Non-Canceled Records,4,103153,172765,59.71
+duration_class,Canceled Records,Early,1774,7754,22.88
+duration_class,Canceled Records,On Time,1557,7754,20.08
+duration_class,Canceled Records,Delayed,4423,7754,57.04
+Late_delivery_risk,Canceled Records,0,7754,7754,100.0
+Late_delivery_risk,Canceled Records,1,0,7754,0.0
+duration_diff_days,Canceled Records,-2,793,7754,10.23
+duration_diff_days,Canceled Records,-1,981,7754,12.65
+duration_diff_days,Canceled Records,0,1557,7754,20.08
+duration_diff_days,Canceled Records,1,2690,7754,34.69
+duration_diff_days,Canceled Records,2,1167,7754,15.05
+duration_diff_days,Canceled Records,3,280,7754,3.61
+duration_diff_days,Canceled Records,4,286,7754,3.69
+actual_shipping_days,Canceled Records,0,241,7754,3.11
+actual_shipping_days,Canceled Records,1,203,7754,2.62
+actual_shipping_days,Canceled Records,2,2413,7754,31.12
+actual_shipping_days,Canceled Records,3,1287,7754,16.6
+actual_shipping_days,Canceled Records,4,1216,7754,15.68
+actual_shipping_days,Canceled Records,5,1160,7754,14.96
+actual_shipping_days,Canceled Records,6,1234,7754,15.91
+scheduled_shipping_days,Canceled Records,0,444,7754,5.73
+scheduled_shipping_days,Canceled Records,1,1301,7754,16.78
+scheduled_shipping_days,Canceled Records,2,1410,7754,18.18
+scheduled_shipping_days,Canceled Records,4,4599,7754,59.31
+Delivery Status,All Records,Advance shipping,41592,180519,23.04
+Delivery Status,All Records,Shipping on time,32196,180519,17.84
+Delivery Status,All Records,Late delivery,98977,180519,54.83
+Delivery Status,All Records,Shipping canceled,7754,180519,4.3
+Order Status,Non-Canceled Records,CLOSED,19616,172765,11.35
+Order Status,Non-Canceled Records,COMPLETE,59491,172765,34.43
+Order Status,Non-Canceled Records,ON_HOLD,9804,172765,5.67
+Order Status,Non-Canceled Records,PAYMENT_REVIEW,1893,172765,1.1
+Order Status,Non-Canceled Records,PENDING,20227,172765,11.71
+Order Status,Non-Canceled Records,PENDING_PAYMENT,39832,172765,23.06
+Order Status,Non-Canceled Records,PROCESSING,21902,172765,12.68
+Order Status,Canceled Records,CANCELED,3692,7754,47.61
+Order Status,Canceled Records,SUSPECTED_FRAUD,4062,7754,52.39
