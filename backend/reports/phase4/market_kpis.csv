@@ -1,0 +1,6 @@
+Market,total_records,canceled_records,canceled_pct_of_total,eligible_records,early_eligible,on_time_exact_eligible,delayed_eligible,on_time_or_early_pct_eligible,delayed_rate_pct_eligible,overall_cohort_delay_rate_pct,avg_positive_delay_days_eligible,total_positive_delay_days_eligible,delay_index,index_status,min_sample_threshold,is_low_volume_group,sample_size_flag,non_canceled_records_ref,delayed_pct_non_canceled_ref
+USCA,25799,1172,4.5428,8717,1941,1632,5144,40.9889,59.0111,57.486,1.6104,8284.0,102.653,COMPUTED,30,False,ADEQUATE,24627,57.4085
+Pacific Asia,41260,1675,4.0596,13389,3035,2537,7817,41.6163,58.3837,57.486,1.5947,12466.0,101.5617,COMPUTED,30,False,ADEQUATE,39585,57.3753
+Europe,50252,2162,4.3023,16645,3976,2955,9714,41.6401,58.3599,57.486,1.5925,15470.0,101.5201,COMPUTED,30,False,ADEQUATE,48090,57.6897
+Africa,11614,460,3.9607,4017,976,798,2243,44.1623,55.8377,57.486,1.5667,3514.0,97.1327,COMPUTED,30,False,ADEQUATE,11154,56.8406
+LATAM,51594,2285,4.4288,16723,4208,3234,9281,44.5016,55.4984,57.486,1.6033,14880.0,96.5425,COMPUTED,30,False,ADEQUATE,49309,56.874

@@ -1,0 +1,24 @@
+order_status,delivery_status,record_count,primary_eligible_record_count,invalid_duration_excluded_count,pct_of_all_records,cohort_classification,included_in_primary_kpi_cohort
+CANCELED,Shipping canceled,3692,0,0,2.0452,Excluded: Canceled,False
+CLOSED,Advance shipping,4809,0,0,2.664,Excluded: Non-COMPLETE Non-Canceled,False
+CLOSED,Shipping on time,3698,0,0,2.0485,Excluded: Non-COMPLETE Non-Canceled,False
+CLOSED,Late delivery,11109,0,0,6.1539,Excluded: Non-COMPLETE Non-Canceled,False
+COMPLETE,Advance shipping,14136,14136,0,7.8308,Primary Eligible (COMPLETE & Non-Canceled),True
+COMPLETE,Shipping on time,11156,11156,0,6.18,Primary Eligible (COMPLETE & Non-Canceled),True
+COMPLETE,Late delivery,34199,34199,0,18.9448,Primary Eligible (COMPLETE & Non-Canceled),True
+ON_HOLD,Advance shipping,2413,0,0,1.3367,Excluded: Non-COMPLETE Non-Canceled,False
+ON_HOLD,Shipping on time,1941,0,0,1.0752,Excluded: Non-COMPLETE Non-Canceled,False
+ON_HOLD,Late delivery,5450,0,0,3.0191,Excluded: Non-COMPLETE Non-Canceled,False
+PAYMENT_REVIEW,Advance shipping,420,0,0,0.2327,Excluded: Non-COMPLETE Non-Canceled,False
+PAYMENT_REVIEW,Shipping on time,391,0,0,0.2166,Excluded: Non-COMPLETE Non-Canceled,False
+PAYMENT_REVIEW,Late delivery,1082,0,0,0.5994,Excluded: Non-COMPLETE Non-Canceled,False
+PENDING,Advance shipping,4857,0,0,2.6906,Excluded: Non-COMPLETE Non-Canceled,False
+PENDING,Shipping on time,3658,0,0,2.0264,Excluded: Non-COMPLETE Non-Canceled,False
+PENDING,Late delivery,11712,0,0,6.488,Excluded: Non-COMPLETE Non-Canceled,False
+PENDING_PAYMENT,Advance shipping,9588,0,0,5.3114,Excluded: Non-COMPLETE Non-Canceled,False
+PENDING_PAYMENT,Shipping on time,7322,0,0,4.0561,Excluded: Non-COMPLETE Non-Canceled,False
+PENDING_PAYMENT,Late delivery,22922,0,0,12.6978,Excluded: Non-COMPLETE Non-Canceled,False
+PROCESSING,Advance shipping,5369,0,0,2.9742,Excluded: Non-COMPLETE Non-Canceled,False
+PROCESSING,Shipping on time,4030,0,0,2.2325,Excluded: Non-COMPLETE Non-Canceled,False
+PROCESSING,Late delivery,12503,0,0,6.9261,Excluded: Non-COMPLETE Non-Canceled,False
+SUSPECTED_FRAUD,Shipping canceled,4062,0,0,2.2502,Excluded: Canceled,False

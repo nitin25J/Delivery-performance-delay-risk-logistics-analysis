@@ -1,0 +1,15 @@
+kpi_id,kpi_name,cohort_scope,metric_type,value,unit,numerator,denominator,notes
+KPI-1,On-Time Delivery Rate (Early + Exact On Time),Primary Eligible (COMPLETE & Non-Canceled),primary,42.514,%,25292,59491,Record-level; early (duration_diff < 0) + exact on-time (duration_diff == 0).
+KPI-1a,Early Record Rate,Primary Eligible (COMPLETE & Non-Canceled),breakdown,23.7616,%,14136,59491,duration_diff < 0.
+KPI-1b,Exact On-Time Duration Rate,Primary Eligible (COMPLETE & Non-Canceled),breakdown,18.7524,%,11156,59491,duration_diff == 0.
+KPI-1c,Delayed Record Rate,Primary Eligible (COMPLETE & Non-Canceled),breakdown,57.486,%,34199,59491,duration_diff > 0.
+KPI-2,Average Delivery Delay (Positive Only),Primary Eligible (COMPLETE & Non-Canceled),primary,1.5969,days,54614.0,34199,Mean(duration_diff) among delayed eligible records only (duration_diff > 0).
+KPI-2a,Median Positive Delay,Primary Eligible (COMPLETE & Non-Canceled),breakdown,1.0,days,,34199,Delayed eligible records only.
+KPI-2b,Maximum Positive Delay,Primary Eligible (COMPLETE & Non-Canceled),breakdown,4.0,days,,34199,Global normalizer used for KPI-4.
+KPI-2c,Overall Mean Signed Duration Difference,Primary Eligible (COMPLETE & Non-Canceled),breakdown,0.5623,days,,59491,"Includes negative (early), zero, and positive differences."
+KPI-3,Late Delivery Risk Ratio (Source Flag),Primary Eligible (COMPLETE & Non-Canceled),primary,57.486,%,34199,59491,Source-supplied flag; disagreements with duration_diff > 0: 0. Not an independent prediction.
+KPI-4,Shipping Mode Efficiency Index (Range),Primary Eligible (COMPLETE & Non-Canceled),project_defined_index,51.3213 to 88.1163,index (0-100),,,Project-defined comparative index computed separately per mode using eligible_records_mode × global_max_positive_delay_days; see shipping_mode_kpis.csv for mode-specific counts and denominators.
+KPI-5,Regional Delay Index (Range),Primary Eligible (COMPLETE & Non-Canceled),project_defined_index,94.3260 to 106.1378,index (100=cohort avg),,59491,"Project-defined comparative index showing the range across regional values benchmarked against the overall primary eligible cohort delay rate (100 = cohort avg); see regional_kpis.csv for region-specific counts, denominators, and sample-size flags."
+REF-1,On-Time Delivery Rate (Early + Exact On Time),Non-Canceled Records (Reference),reference,42.71,%,73788,172765,Phase 3 reconciliation reference; includes non-COMPLETE non-canceled statuses.
+REF-2,Average Delivery Delay (Positive Only),Non-Canceled Records (Reference),reference,1.6182,days,160163.0,98977,Phase 3 reconciliation reference.
+REF-3,Late Delivery Risk Ratio (Source Flag),Non-Canceled Records (Reference),reference,57.29,%,98977,172765,Phase 3 reconciliation reference; disagreements: 0.

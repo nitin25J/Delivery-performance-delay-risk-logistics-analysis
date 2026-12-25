@@ -1,0 +1,4 @@
+Customer Segment,total_records,canceled_records,canceled_pct_of_total,eligible_records,early_eligible,on_time_exact_eligible,delayed_eligible,on_time_or_early_pct_eligible,delayed_rate_pct_eligible,overall_cohort_delay_rate_pct,avg_positive_delay_days_eligible,total_positive_delay_days_eligible,delay_index,index_status,min_sample_threshold,is_low_volume_group,sample_size_flag,non_canceled_records_ref,delayed_pct_non_canceled_ref
+Consumer,93504,4084,4.3677,30842,7192,5866,17784,42.3384,57.6616,57.486,1.5915,28303.0,100.3055,COMPUTED,30,False,ADEQUATE,89420,57.3116
+Corporate,54789,2261,4.1267,18002,4363,3352,10287,42.8563,57.1437,57.486,1.5975,16433.0,99.4045,COMPUTED,30,False,ADEQUATE,52528,57.0781
+Home Office,32226,1409,4.3722,10647,2581,1938,6128,42.4439,57.5561,57.486,1.6119,9878.0,100.122,COMPUTED,30,False,ADEQUATE,30817,57.5883
