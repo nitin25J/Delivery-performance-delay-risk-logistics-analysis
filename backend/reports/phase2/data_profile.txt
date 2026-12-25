@@ -1,0 +1,184 @@
+==============================================================================
+PHASE 2 DATA PROFILE REPORT
+Project: Delivery Performance, Delay Risk, and Logistics Efficiency Analysis
+Developer: Nitin
+==============================================================================
+
+1. DATASET OVERVIEW
+   Source:           data/APL_Logistics.csv
+   Encoding Used:    cp1252
+   Original Shape:   180519 rows x 40 columns
+   Cleaned Shape:    180519 rows x 45 columns
+   Memory (raw):     90.24 MB
+   Numeric Columns:  21
+   Other Columns:    19
+
+2. COLUMN TYPES & COMPLETENESS (RAW)
+   Column                           Dtype        Non-Null    Nulls    Null%   Unique
+   --------------------------------------------------------------------------------
+   Type                             str            180519        0  0.0000%        4
+   Days for shipping (real)         int64          180519        0  0.0000%        7
+   Days for shipment (scheduled)    int64          180519        0  0.0000%        4
+   Benefit per order                float64        180519        0  0.0000%    21998
+   Sales per customer               float64        180519        0  0.0000%     2927
+   Delivery Status                  str            180519        0  0.0000%        4
+   Late_delivery_risk               int64          180519        0  0.0000%        2
+   Category Id                      int64          180519        0  0.0000%       51
+   Category Name                    str            180519        0  0.0000%       50
+   Customer City                    str            180519        0  0.0000%      563
+   Customer Country                 str            180519        0  0.0000%        2
+   Customer Fname                   str            180519        0  0.0000%      782
+   Customer Id                      int64          180519        0  0.0000%    20652
+   Customer Lname                   str            180511        8  0.0044%     1109
+   Customer Segment                 str            180519        0  0.0000%        3
+   Customer State                   str            180519        0  0.0000%       46
+   Customer Street                  str            180519        0  0.0000%     7458
+   Customer Zipcode                 float64        180516        3  0.0017%      995
+   Department Id                    int64          180519        0  0.0000%       11
+   Department Name                  str            180519        0  0.0000%       11
+   Latitude                         float64        180519        0  0.0000%    11250
+   Longitude                        float64        180519        0  0.0000%     4487
+   Market                           str            180519        0  0.0000%        5
+   Order City                       str            180519        0  0.0000%     3597
+   Order Country                    str            180519        0  0.0000%      164
+   Order Customer Id                int64          180519        0  0.0000%    20652
+   Order Item Discount              float64        180519        0  0.0000%     1017
+   Order Item Discount Rate         float64        180519        0  0.0000%       18
+   Order Item Product Price         float64        180519        0  0.0000%       75
+   Order Item Profit Ratio          float64        180519        0  0.0000%      162
+   Order Item Quantity              int64          180519        0  0.0000%        5
+   Sales                            float64        180519        0  0.0000%      193
+   Order Item Total                 float64        180519        0  0.0000%     2927
+   Order Profit Per Order           float64        180519        0  0.0000%    21998
+   Order Region                     str            180519        0  0.0000%       23
+   Order State                      str            180519        0  0.0000%     1089
+   Order Status                     str            180519        0  0.0000%        9
+   Product Name                     str            180519        0  0.0000%      118
+   Product Price                    float64        180519        0  0.0000%       75
+   Shipping Mode                    str            180519        0  0.0000%        4
+
+3. NUMERIC DESCRIPTIVE STATISTICS (RAW)
+                                  count          mean           std          min          25%           50%           75%           max
+Days for shipping (real)       180519.0      3.497654      1.623722     0.000000     2.000000      3.000000      5.000000      6.000000
+Days for shipment (scheduled)  180519.0      2.931847      1.374449     0.000000     2.000000      4.000000      4.000000      4.000000
+Benefit per order              180519.0     21.974989    104.433526 -4274.980000     7.000000     31.520000     64.800000    911.800000
+Sales per customer             180519.0    183.107607    120.043668     7.490000   104.380000    163.990000    247.400000   1939.990000
+Late_delivery_risk             180519.0      0.548291      0.497664     0.000000     0.000000      1.000000      1.000000      1.000000
+Category Id                    180519.0     31.851451     15.640064     2.000000    18.000000     29.000000     45.000000     76.000000
+Customer Id                    180519.0   6691.379495   4162.918106     1.000000  3258.500000   6457.000000   9779.000000  20757.000000
+Customer Zipcode               180516.0  35921.126914  37542.461122   603.000000   725.000000  19380.000000  78207.000000  99205.000000
+Department Id                  180519.0      5.443460      1.629246     2.000000     4.000000      5.000000      7.000000     12.000000
+Latitude                       180519.0     29.719955      9.813646   -33.937553    18.265432     33.144863     39.279617     48.781933
+Longitude                      180519.0    -84.915675     21.433241  -158.025986   -98.446312    -76.847908    -66.370583    115.263077
+Order Customer Id              180519.0   6691.379495   4162.918106     1.000000  3258.500000   6457.000000   9779.000000  20757.000000
+Order Item Discount            180519.0     20.664741     21.800901     0.000000     5.400000     14.000000     29.990000    500.000000
+Order Item Discount Rate       180519.0      0.101668      0.070415     0.000000     0.040000      0.100000      0.160000      0.250000
+Order Item Product Price       180519.0    141.232547    139.732489     9.990000    50.000000     59.990000    199.990000   1999.990000
+Order Item Profit Ratio        180519.0      0.120647      0.466796    -2.750000     0.080000      0.270000      0.360000      0.500000
+Order Item Quantity            180519.0      2.127638      1.453451     1.000000     1.000000      1.000000      3.000000      5.000000
+Sales                          180519.0    203.772092    132.273075     9.990000   119.980000    199.920000    299.950000   1999.990000
+Order Item Total               180519.0    183.107607    120.043668     7.490000   104.380000    163.990000    247.400000   1939.990000
+Order Profit Per Order         180519.0     21.974989    104.433526 -4274.980000     7.000000     31.520000     64.800000    911.800000
+Product Price                  180519.0    141.232547    139.732489     9.990000    50.000000     59.990000    199.990000   1999.990000
+
+4. MISSING VALUE SUMMARY (RAW)
+   - Customer Lname: 8 missing (0.0044%) | sample indices: [174207, 174631, 174670, 177115, 177690, 177698, 178108, 180200]
+   - Customer Zipcode: 3 missing (0.0017%) | sample indices: [173807, 174338, 176932]
+
+5. DUPLICATE DETECTION (RAW)
+   Exact duplicate rows:     0 (0.0%)
+   Rows in duplicate groups: 0
+
+6. PAIRED COLUMN EQUIVALENCE CHECKS
+   - Sales per customer vs Order Item Total: 0 mismatches
+   - Benefit per order vs Order Profit Per Order: 0 mismatches
+   - Customer Id vs Order Customer Id: 0 mismatches
+   - Order Item Product Price vs Product Price: 0 mismatches
+
+7. CATEGORICAL INSPECTION (RAW)
+   - Market (5 unique | outer ws rows: 0, repeated ws rows: 0)
+     Values: ['Africa', 'Europe', 'LATAM', 'Pacific Asia', 'USCA']
+   - Order Region (23 unique | outer ws rows: 17925, repeated ws rows: 4045)
+     Values: ['Canada', 'Caribbean', 'Central Africa', 'Central America', 'Central Asia', 'East Africa', 'East of USA', 'Eastern Asia', 'Eastern Europe', 'North Africa', 'Northern Europe', 'Oceania', 'South America', 'South Asia', 'South of  USA ', 'Southeast Asia', 'Southern Africa', 'Southern Europe', 'US Center ', 'West Africa', 'West Asia', 'West of USA ', 'Western Europe']
+   - Shipping Mode (4 unique | outer ws rows: 0, repeated ws rows: 0)
+     Values: ['First Class', 'Same Day', 'Second Class', 'Standard Class']
+   - Customer Segment (3 unique | outer ws rows: 0, repeated ws rows: 0)
+     Values: ['Consumer', 'Corporate', 'Home Office']
+   Other text columns with whitespace issues:
+   - Category Name: outer ws rows=1475, repeated ws rows=68
+   - Customer Street: outer ws rows=1829, repeated ws rows=1220
+   - Department Name: outer ws rows=362, repeated ws rows=0
+   - Product Name: outer ws rows=1774, repeated ws rows=0
+
+8. DELIVERY VALIDATION (RAW)
+   Duration diff (real - scheduled) counts: {-2: 21666, -1: 21700, 0: 33753, 1: 60647, 2: 28718, 3: 7052, 4: 6983}
+   Early (diff < 0):                        43366
+   On time (diff == 0):                     33753
+   Late duration (diff > 0):                103400
+   Canceled shipments:                      7754
+   Canceled with diff > 0 & risk == 0:      4423
+   Non-canceled duration/risk conflicts:    0
+
+   Crosstab: Delivery Status vs Late_delivery_risk
+Late_delivery_risk      0      1     All
+Delivery Status                         
+Advance shipping    41592      0   41592
+Late delivery           0  98977   98977
+Shipping canceled    7754      0    7754
+Shipping on time    32196      0   32196
+All                 81542  98977  180519
+
+   Crosstab: Delivery Status vs Order Status
+Order Status       CANCELED  CLOSED  COMPLETE  ON_HOLD  PAYMENT_REVIEW  PENDING  PENDING_PAYMENT  PROCESSING  SUSPECTED_FRAUD     All
+Delivery Status                                                                                                                      
+Advance shipping          0    4809     14136     2413             420     4857             9588        5369                0   41592
+Late delivery             0   11109     34199     5450            1082    11712            22922       12503                0   98977
+Shipping canceled      3692       0         0        0               0        0                0           0             4062    7754
+Shipping on time          0    3698     11156     1941             391     3658             7322        4030                0   32196
+All                    3692   19616     59491     9804            1893    20227            39832       21902             4062  180519
+
+9. DATA VALIDATION CHECKS (RAW)
+   [PASS      ] Days for shipping (real) < 0: 0 | Negative actual shipping days should not occur.
+   [PASS      ] Days for shipping (real) == 0 (non-Same Day): 0 | Total zero-day real shipments: 5080 (all Same Day expected).
+   [PASS      ] Days for shipment (scheduled) < 0: 0 | Negative scheduled shipping days should not occur.
+   [PASS      ] Days for shipment (scheduled) == 0 (non-Same Day): 0 | Total zero-day scheduled shipments: 9737 (all Same Day expected).
+   [PASS      ] Late_delivery_risk binary {0, 1}: 0 | Valid values are strictly 0 (not flagged) and 1 (late risk).
+   [PASS      ] Delivery Status expected categories: 0 | Expected: ['Advance shipping', 'Late delivery', 'Shipping canceled', 'Shipping on time'].
+   [PASS      ] Latitude within [-90, 90]: 0 | Global latitude range check.
+   [PASS      ] Longitude within [-180, 180]: 0 | Global longitude range check.
+   [UNRESOLVED] US/PR rows with Latitude < 0 (geocoding anomaly): 9 | Retained without fabrication; likely source geocoding error.
+   [UNRESOLVED] US/PR rows with Longitude > 0 (geocoding anomaly): 105 | Retained without fabrication; likely missing minus sign or wrong geocode.
+   [PASS      ] Sales <= 0: 0 | Gross sales should be positive.
+   [PASS      ] Sales per customer <= 0: 0 | Net sales per customer should be positive.
+   [PASS      ] Order Item Quantity <= 0: 0 | Item quantity must be strictly positive.
+   [PASS      ] Product Price <= 0: 0 | Unit product price must be strictly positive.
+   [PASS      ] Order Item Product Price <= 0: 0 | Unit product price must be strictly positive.
+   [PASS      ] Order Item Discount < 0: 0 | Discounts should be non-negative.
+   [PASS      ] Order Item Discount > Sales: 0 | Discounts should not exceed gross sales.
+   [PASS      ] Order Item Discount Rate outside [0, 1]: 0 | Discount rate must lie between 0 and 1.
+   [INFO      ] Discount vs Sales * Discount Rate (diff > 0.05): 10026 | Rounding of discount rate (e.g., 0.055 stored as 0.06) causes minor differences.
+   [PASS      ] Sales vs Product Price * Quantity (diff > 0.05): 0 | Arithmetic consistency check for gross item sales.
+   [PASS      ] Order Item Total vs Sales - Discount (diff > 0.05): 0 | Arithmetic consistency check for net item total.
+   [INFO      ] Benefit per order < 0 (loss-making orders): 33784 | Negative profit records are retained; not deleted as invalid data.
+   [INFO      ] Order Item Profit Ratio < 0: 33784 | Consistent with negative Benefit per order records.
+   [PASS      ] Profit Ratio vs Benefit / Sales per customer (diff > 0.01): 0 | Arithmetic consistency check for profit ratio.
+   [WARNING   ] Customer State non-2-letter code: 3 | Detects numeric ZIP codes or malformed values inside Customer State.
+   [UNRESOLVED] Category Name mapped to multiple Category Ids: 2 | Duplicate mapping preserved: Electronics (ID 13), Electronics (ID 37)
+
+10. CLEANING ACTIONS APPLIED
+   - Duplicates removed:              0
+   - Shifted address rows repaired:   3 (indices: [173807, 174338, 176932])
+   - Missing Customer Lname filled:   8 (set to 'Unknown')
+   - Customer Zipcode zero-padded:    True (width=5; reload with dtype={'Customer Zipcode': str} to keep leading zeros)
+   - Whitespace normalized columns:   {'Category Name': 1543, 'Customer Street': 3036, 'Department Name': 362, 'Order Region': 17925, 'Product Name': 1774}
+   - Added helper flag columns:       ['customer_address_repaired', 'missing_customer_lname', 'shipping_days_diff', 'is_canceled_shipment', 'canceled_late_duration_flag']
+
+11. NOTES & UNRESOLVED SOURCE-DATA ISSUES
+   - Original raw CSV (data/APL_Logistics.csv) was not modified.
+   - Shifted address rows (3) had missing Street values; set to 'Unknown' without inventing addresses.
+   - Missing Customer Lname values (8) have no matching Customer Id rows elsewhere; set to 'Unknown'.
+   - US/PR geocoding anomalies (Longitude > 0 or Latitude < 0) are retained unmodified.
+   - Canceled shipments (7,754) and those with real > scheduled & Late_delivery_risk == 0 (4,423) are preserved and flagged.
+   - Duplicate Category Name mapping ('Electronics' mapped to IDs 13 and 37) is preserved.
+   - 'EE. UU.' in Customer Country is preserved as the original business label for United States.
+   - Paired redundant columns are retained intact for transparency and downstream compatibility.

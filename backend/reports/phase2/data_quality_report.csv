@@ -1,0 +1,51 @@
+section,metric_or_column,value,status,details
+Overview,Original row count,180519,INFO,Source: data/APL_Logistics.csv
+Overview,Original column count,40,INFO,Encoding used: cp1252
+Overview,Final row count,180519,INFO,Rows removed: 0
+Overview,Final column count,45,INFO,"Added helper flag columns: ['customer_address_repaired', 'missing_customer_lname', 'shipping_days_diff', 'is_canceled_shipment', 'canceled_late_duration_flag']"
+Missing Values,Customer Lname,8 (0.0044%),HANDLED,"Sample raw row indices: [174207, 174631, 174670, 177115, 177690, 177698, 178108, 180200]"
+Missing Values,Customer Zipcode,3 (0.0017%),HANDLED,"Sample raw row indices: [173807, 174338, 176932]"
+Duplicates,Exact duplicate rows,0,PASS,Duplicates removed: 0
+Validation (Raw),Days for shipping (real) < 0,0,PASS,Negative actual shipping days should not occur.
+Validation (Raw),Days for shipping (real) == 0 (non-Same Day),0,PASS,Total zero-day real shipments: 5080 (all Same Day expected).
+Validation (Raw),Days for shipment (scheduled) < 0,0,PASS,Negative scheduled shipping days should not occur.
+Validation (Raw),Days for shipment (scheduled) == 0 (non-Same Day),0,PASS,Total zero-day scheduled shipments: 9737 (all Same Day expected).
+Validation (Raw),"Late_delivery_risk binary {0, 1}",0,PASS,Valid values are strictly 0 (not flagged) and 1 (late risk).
+Validation (Raw),Delivery Status expected categories,0,PASS,"Expected: ['Advance shipping', 'Late delivery', 'Shipping canceled', 'Shipping on time']."
+Validation (Raw),"Latitude within [-90, 90]",0,PASS,Global latitude range check.
+Validation (Raw),"Longitude within [-180, 180]",0,PASS,Global longitude range check.
+Validation (Raw),US/PR rows with Latitude < 0 (geocoding anomaly),9,UNRESOLVED,Retained without fabrication; likely source geocoding error.
+Validation (Raw),US/PR rows with Longitude > 0 (geocoding anomaly),105,UNRESOLVED,Retained without fabrication; likely missing minus sign or wrong geocode.
+Validation (Raw),Sales <= 0,0,PASS,Gross sales should be positive.
+Validation (Raw),Sales per customer <= 0,0,PASS,Net sales per customer should be positive.
+Validation (Raw),Order Item Quantity <= 0,0,PASS,Item quantity must be strictly positive.
+Validation (Raw),Product Price <= 0,0,PASS,Unit product price must be strictly positive.
+Validation (Raw),Order Item Product Price <= 0,0,PASS,Unit product price must be strictly positive.
+Validation (Raw),Order Item Discount < 0,0,PASS,Discounts should be non-negative.
+Validation (Raw),Order Item Discount > Sales,0,PASS,Discounts should not exceed gross sales.
+Validation (Raw),"Order Item Discount Rate outside [0, 1]",0,PASS,Discount rate must lie between 0 and 1.
+Validation (Raw),Discount vs Sales * Discount Rate (diff > 0.05),10026,INFO,"Rounding of discount rate (e.g., 0.055 stored as 0.06) causes minor differences."
+Validation (Raw),Sales vs Product Price * Quantity (diff > 0.05),0,PASS,Arithmetic consistency check for gross item sales.
+Validation (Raw),Order Item Total vs Sales - Discount (diff > 0.05),0,PASS,Arithmetic consistency check for net item total.
+Validation (Raw),Benefit per order < 0 (loss-making orders),33784,INFO,Negative profit records are retained; not deleted as invalid data.
+Validation (Raw),Order Item Profit Ratio < 0,33784,INFO,Consistent with negative Benefit per order records.
+Validation (Raw),Profit Ratio vs Benefit / Sales per customer (diff > 0.01),0,PASS,Arithmetic consistency check for profit ratio.
+Validation (Raw),Customer State non-2-letter code,3,WARNING,Detects numeric ZIP codes or malformed values inside Customer State.
+Validation (Raw),Category Name mapped to multiple Category Ids,2,UNRESOLVED,"Duplicate mapping preserved: Electronics (ID 13), Electronics (ID 37)"
+Delivery Validation,Early shipments (real < scheduled),43366,INFO,Corresponds to Advance shipping and early canceled rows.
+Delivery Validation,On-time duration (real == scheduled),33753,INFO,Corresponds to Shipping on time and on-time canceled rows.
+Delivery Validation,Late duration (real > scheduled),103400,INFO,Includes Late delivery plus canceled rows where real > scheduled.
+Delivery Validation,Canceled shipments (Delivery Status = Shipping canceled),7754,FLAGGED,Retained and flagged via is_canceled_shipment.
+Delivery Validation,Canceled rows with real > scheduled and Late_delivery_risk == 0,4423,UNRESOLVED,Raw Late_delivery_risk not overwritten; flagged via canceled_late_duration_flag.
+Delivery Validation,Non-canceled duration vs Late_delivery_risk conflicts,0,PASS,Verifies consistency across non-canceled shipments.
+Cleaning Actions,Shifted customer address rows repaired,3,APPLIED,"Raw indices: [173807, 174338, 176932]; shifted City/State/Zip back and set Street='Unknown'."
+Cleaning Actions,Missing Customer Lname filled with 'Unknown',8,APPLIED,Customer records preserved; no names invented.
+Cleaning Actions,Customer Zipcode zero-padded to 5 characters,True,APPLIED,Remaining missing Customer Zipcode values: 0.
+Cleaning Actions,Whitespace normalized: Category Name,1543,APPLIED,Trimmed leading/trailing spaces and collapsed repeated internal spaces.
+Cleaning Actions,Whitespace normalized: Customer Street,3036,APPLIED,Trimmed leading/trailing spaces and collapsed repeated internal spaces.
+Cleaning Actions,Whitespace normalized: Department Name,362,APPLIED,Trimmed leading/trailing spaces and collapsed repeated internal spaces.
+Cleaning Actions,Whitespace normalized: Order Region,17925,APPLIED,Trimmed leading/trailing spaces and collapsed repeated internal spaces.
+Cleaning Actions,Whitespace normalized: Product Name,1774,APPLIED,Trimmed leading/trailing spaces and collapsed repeated internal spaces.
+Post-Cleaning Check,Total remaining missing cells,0,PASS,Across all columns in cleaned_logistics.csv.
+Post-Cleaning Check,"Late_delivery_risk binary {0, 1}",0,PASS,Valid values are strictly 0 (not flagged) and 1 (late risk).
+Post-Cleaning Check,Customer State non-2-letter code,0,PASS,Detects numeric ZIP codes or malformed values inside Customer State.
