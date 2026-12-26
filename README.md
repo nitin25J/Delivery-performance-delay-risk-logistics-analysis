@@ -329,3 +329,59 @@ The application is deployed through **Streamlit Community Cloud** and uses the p
 
 [Access the Live Application](https://delivery-logistics-dashboard.streamlit.app/)
 
+
+## 6. Technology Stack & Tools
+
+The project uses a Python-based analytics stack for data processing, KPI computation, visualization, testing and deployment.
+
+### Technology Architecture
+
+```mermaid
+flowchart TD
+    A["Python"] --> B["Data Processing"]
+    B --> B1["Pandas"]
+    B --> B2["NumPy"]
+
+    B --> C["Exploratory Data Analysis"]
+    C --> C1["Matplotlib"]
+    C --> C2["Seaborn"]
+
+    C --> D["KPI & Analytics Engine"]
+    D --> E["Interactive Dashboard"]
+    E --> E1["Streamlit"]
+    E --> E2["Plotly"]
+
+    E --> F["Testing & Validation"]
+    F --> F1["pytest"]
+    F --> F2["Streamlit AppTest"]
+
+    F --> G["Deployment & Hosting"]
+    G --> G1["GitHub"]
+    G --> G2["Hugging Face Hub"]
+    G --> G3["Streamlit Community Cloud"]
+
+    classDef core fill:#17365D,stroke:#4A90C2,color:#FFFFFF
+    classDef tools fill:#E8F1FA,stroke:#4A90C2,color:#17365D
+    classDef deploy fill:#DDF3E4,stroke:#39875A,color:#174A2B
+
+    class A,D,E core
+    class B,B1,B2,C,C1,C2,E1,E2,F,F1,F2 tools
+    class G,G1,G2,G3 deploy
+```
+
+### Tools & Their Roles
+
+| Category | Technologies |
+|---|---|
+| Language | Python |
+| Data Processing | Pandas, NumPy |
+| Data Visualization | Matplotlib, Seaborn, Plotly |
+| Dashboard | Streamlit |
+| Testing | pytest, Streamlit AppTest |
+| Version Control | Git, GitHub |
+| Dataset Hosting | Hugging Face Hub |
+| Deployment | Streamlit Community Cloud |
+
+---
+
+
