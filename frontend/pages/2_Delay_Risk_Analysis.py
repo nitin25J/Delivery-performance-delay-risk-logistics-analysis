@@ -15,16 +15,17 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from frontend.dashboard_utils import (  # noqa: E402
-    COLORS,
     ensure_no_pii_columns,
     fmt_days,
     fmt_int,
     fmt_pct,
+    get_heatmap_colorscale,
     load_and_prepare_page,
     render_empty_state,
     render_kpi_card,
     render_note,
     render_section_title,
+    render_themed_dataframe,
     style_plotly_fig,
 )
 
@@ -68,6 +69,7 @@ def main() -> None:
         )
         return
 
+    p = bundle["palette"]
     otd = bundle["otd"]
     delay = bundle["delay"]
     risk = bundle["risk"]
@@ -82,28 +84,28 @@ def main() -> None:
             "Delayed Record Rate",
             fmt_pct(otd["delayed_rate_pct"], 4),
             f"{fmt_int(otd['delayed_count'])} / {fmt_int(otd['denominator'])} eligible",
-            COLORS["delayed"],
+            p["delayed"],
         )
     with c2:
         render_kpi_card(
             "Avg Positive Delay",
             fmt_days(delay["avg_positive_delay_days"], 4),
             f"Median: {fmt_days(delay['median_positive_delay_days'], 1)} | Max: {fmt_days(delay['max_positive_delay_days'], 1)}",
-            COLORS["actual"],
+            p["actual"],
         )
     with c3:
         render_kpi_card(
             "Mean Signed Duration Diff",
             fmt_days(delay["overall_mean_signed_duration_diff_days"], 4),
             f"Across all {fmt_int(delay['eligible_records'])} eligible records",
-            COLORS["navy"],
+            p["navy"],
         )
     with c4:
         render_kpi_card(
             "Risk vs Duration Disagreements",
             fmt_int(risk["risk_vs_duration_disagreements"]),
             f"Primary cohort (agreements: {fmt_int(risk['risk_vs_duration_agreements'])})",
-            COLORS["on_time"] if risk["risk_vs_duration_disagreements"] == 0 else COLORS["delayed"],
+            p["on_time"] if risk["risk_vs_duration_disagreements"] == 0 else p["delayed"],
         )
 
     render_section_title("Duration Classification & Delay-Gap Distribution (Primary Cohort)")
@@ -117,7 +119,7 @@ def main() -> None:
             go.Bar(
                 x=cats,
                 y=counts,
-                marker_color=[COLORS["early"], COLORS["on_time"], COLORS["delayed"]],
+                marker_color=[p["early"], p["on_time"], p["delayed"]],
                 text=[f"{c:,}<br>({p:.2f}%)" for c, p in zip(counts, pcts)],
                 textposition="outside",
             )
@@ -133,7 +135,7 @@ def main() -> None:
         diffs = sorted(elig_df["duration_diff"].unique().tolist())
         diff_counts = [int((elig_df["duration_diff"] == d).sum()) for d in diffs]
         diff_colors = [
-            COLORS["early"] if d < 0 else (COLORS["on_time"] if d == 0 else COLORS["delayed"])
+            p["early"] if d < 0 else (p["on_time"] if d == 0 else p["delayed"])
             for d in diffs
         ]
         fig_hist = go.Figure(
@@ -165,7 +167,7 @@ def main() -> None:
             go.Bar(
                 x=[f"+{int(d)} day" if d == 1 else f"+{int(d)} days" for d in pdays],
                 y=pcounts,
-                marker_color=COLORS["actual"],
+                marker_color=p["actual"],
                 text=[f"{c:,}<br>({c / ptotal * 100:.2f}%)" for c in pcounts],
                 textposition="outside",
             )
@@ -181,9 +183,9 @@ def main() -> None:
     render_section_title("Source Late_delivery_risk vs Duration Classification")
     h1, h2 = st.columns(2)
 
-    for col_box, sub_df, title_text, colorscale in [
-        (h1, elig_df, f"Primary Eligible Cohort (n={len(elig_df):,})", "Blues"),
-        (h2, can_df, f"Canceled Records (n={len(can_df):,})", "OrRd"),
+    for col_box, sub_df, title_text, scale_variant in [
+        (h1, elig_df, f"Primary Eligible Cohort (n={len(elig_df):,})", "primary"),
+        (h2, can_df, f"Canceled Records (n={len(can_df):,})", "secondary"),
     ]:
         with col_box:
             if sub_df.empty:
@@ -205,7 +207,8 @@ def main() -> None:
                     y=["Risk = 0", "Risk = 1"],
                     text=text_mat,
                     texttemplate="%{text}",
-                    colorscale=colorscale,
+                    textfont=dict(color=p["heatmap_text_color"], size=12),
+                    colorscale=get_heatmap_colorscale(scale_variant),
                     showscale=False,
                     hovertemplate="<b>%{y} | %{x}</b><br>Count: %{z:,}<extra></extra>",
                 )
@@ -253,7 +256,7 @@ def main() -> None:
             ]
         )
     )
-    st.dataframe(audit_df, width="stretch", hide_index=True)
+    render_themed_dataframe(audit_df, hide_index=True)
 
     st.markdown(
         f"""

@@ -13,7 +13,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from frontend.dashboard_utils import (  # noqa: E402
-    COLORS,
     ensure_no_pii_columns,
     fmt_days,
     fmt_int,
@@ -21,6 +20,7 @@ from frontend.dashboard_utils import (  # noqa: E402
     render_empty_state,
     render_note,
     render_section_title,
+    render_themed_dataframe,
     style_plotly_fig,
 )
 
@@ -63,6 +63,7 @@ def main() -> None:
         render_empty_state("No shipping modes have eligible records under the current filters.")
         return
 
+    p = bundle["palette"]
     modes = valid_ship["Shipping Mode"].tolist()
 
     render_section_title("Shipping Mode Comparative Charts")
@@ -73,7 +74,7 @@ def main() -> None:
             go.Bar(
                 x=modes,
                 y=valid_ship["delayed_rate_pct_eligible"],
-                marker_color=COLORS["delayed"],
+                marker_color=p["delayed"],
                 text=[
                     f"{r['delayed_rate_pct_eligible']:.2f}%<br>({int(r['delayed_eligible']):,} / {int(r['eligible_records']):,})"
                     for _, r in valid_ship.iterrows()
@@ -96,7 +97,7 @@ def main() -> None:
             go.Bar(
                 x=modes,
                 y=valid_ship["shipping_mode_efficiency_index"],
-                marker_color=COLORS["navy"],
+                marker_color=p["navy"],
                 text=[
                     f"{v:.2f}" if v is not None else "N/A"
                     for v in valid_ship["shipping_mode_efficiency_index"]
@@ -119,7 +120,7 @@ def main() -> None:
             go.Bar(
                 x=modes,
                 y=avg_delay_vals,
-                marker_color=COLORS["actual"],
+                marker_color=p["actual"],
                 text=[
                     f"{v:.2f}d" if pd_notna else "No delays"
                     for v, pd_notna in zip(
@@ -142,7 +143,7 @@ def main() -> None:
             go.Bar(
                 x=ship_df["Shipping Mode"],
                 y=ship_df["canceled_pct_of_all_mode_records"],
-                marker_color=COLORS["canceled"],
+                marker_color=p["canceled"],
                 text=[
                     f"{r['canceled_pct_of_all_mode_records']:.2f}%<br>({int(r['canceled_records']):,} / {int(r['total_mode_records']):,})"
                     for _, r in ship_df.iterrows()
@@ -188,9 +189,8 @@ def main() -> None:
         "canceled_records": "Canceled",
         "canceled_pct_of_all_mode_records": "Canceled % (All)",
     }
-    st.dataframe(
+    render_themed_dataframe(
         ship_df[display_cols].rename(columns=rename_map),
-        width="stretch",
         hide_index=True,
     )
     st.caption(

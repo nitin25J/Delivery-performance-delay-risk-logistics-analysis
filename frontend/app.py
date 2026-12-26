@@ -16,7 +16,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from frontend.dashboard_utils import (  # noqa: E402
-    COLORS,
     fmt_days,
     fmt_index,
     fmt_int,
@@ -53,6 +52,7 @@ def main() -> None:
         "customer-level PII or coordinates are displayed."
     )
 
+    p = bundle["palette"]
     render_section_title("Executive KPI Snapshot (Current Filter Selection)")
     if bundle["is_empty_filter"] or bundle["is_empty_eligible"]:
         render_empty_state(
@@ -85,28 +85,28 @@ def main() -> None:
                 "Primary Eligible Records",
                 fmt_int(bundle["eligible_count"]),
                 f"of {fmt_int(bundle['total_filtered_records'])} filtered records (COMPLETE &amp; non-canceled)",
-                COLORS["navy"],
+                p["navy"],
             )
         with c2:
             render_kpi_card(
                 "On-Time Delivery Rate",
                 fmt_pct(otd["on_time_delivery_rate_pct"], 4),
                 f"{fmt_int(otd['on_time_or_early_count'])} / {fmt_int(otd['denominator'])} (Early + Exact On Time)",
-                COLORS["on_time"],
+                p["on_time"],
             )
         with c3:
             render_kpi_card(
                 "Avg Positive Delivery Delay",
                 fmt_days(delay["avg_positive_delay_days"], 4),
                 f"Delayed records only (n={fmt_int(delay['delayed_records_count'])})",
-                COLORS["delayed"],
+                p["delayed"],
             )
         with c4:
             render_kpi_card(
                 "Late Delivery Risk Ratio",
                 fmt_pct(risk["late_delivery_risk_ratio_pct"], 4),
                 f"{fmt_int(risk['numerator_risk_1'])} / {fmt_int(risk['denominator'])} (source-supplied flag)",
-                COLORS["actual"],
+                p["actual"],
             )
 
         c5, c6, c7 = st.columns(3)
@@ -115,21 +115,21 @@ def main() -> None:
                 "Shipping Mode Efficiency Range",
                 ship_range,
                 f"Project-defined index (0–100; global max delay={fmt_days(bundle['global_max_positive_delay_days'], 1)})",
-                COLORS["blue"],
+                p["blue"],
             )
         with c6:
             render_kpi_card(
                 "Regional Delay Index Range",
                 reg_range,
                 f"100 = filtered cohort delay rate ({fmt_pct(bundle['overall_cohort_delay_rate_pct'], 2)})",
-                COLORS["sky"],
+                p["sky"],
             )
         with c7:
             render_kpi_card(
                 "Cancellation Rate (All Records)",
                 fmt_pct(bundle["cancellation_rate_pct"], 2),
                 f"{fmt_int(bundle['canceled_count'])} / {fmt_int(bundle['total_filtered_records'])} filtered records",
-                COLORS["canceled"],
+                p["canceled"],
             )
 
     render_section_title("Dashboard Pages")

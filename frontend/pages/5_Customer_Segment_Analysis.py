@@ -14,7 +14,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from frontend.dashboard_utils import (  # noqa: E402
-    COLORS,
     ensure_no_pii_columns,
     fmt_days,
     fmt_index,
@@ -26,6 +25,7 @@ from frontend.dashboard_utils import (  # noqa: E402
     render_kpi_card,
     render_note,
     render_section_title,
+    render_themed_dataframe,
     style_plotly_fig,
 )
 
@@ -64,6 +64,7 @@ def main() -> None:
         render_empty_state("No customer segments have eligible records under the current filters.")
         return
 
+    p = bundle["palette"]
     render_section_title("Segment KPI Cards (Primary Cohort)")
     cols = st.columns(len(valid_seg))
     for col, (_, row) in zip(cols, valid_seg.iterrows()):
@@ -74,7 +75,7 @@ def main() -> None:
                 f"Delayed | Eligible: {fmt_int(row['eligible_records'])} | "
                 f"Index: {fmt_index(row['delay_index'], 2)} | "
                 f"Avg Delay: {fmt_days(row['avg_positive_delay_days_eligible'], 2)}",
-                COLORS["navy"],
+                p["navy"],
             )
 
     render_section_title("Segment Performance Comparisons")
@@ -90,11 +91,11 @@ def main() -> None:
     with r1_l:
         fig_stack = go.Figure(
             data=[
-                go.Bar(name="Early", x=segments, y=early_pct, marker_color=COLORS["early"],
+                go.Bar(name="Early", x=segments, y=early_pct, marker_color=p["early"],
                        text=[f"{v:.1f}%" for v in early_pct], textposition="inside"),
-                go.Bar(name="Exact On Time", x=segments, y=ontime_pct, marker_color=COLORS["on_time"],
+                go.Bar(name="Exact On Time", x=segments, y=ontime_pct, marker_color=p["on_time"],
                        text=[f"{v:.1f}%" for v in ontime_pct], textposition="inside"),
-                go.Bar(name="Delayed", x=segments, y=delayed_pct, marker_color=COLORS["delayed"],
+                go.Bar(name="Delayed", x=segments, y=delayed_pct, marker_color=p["delayed"],
                        text=[f"{v:.1f}%" for v in delayed_pct], textposition="inside"),
             ]
         )
@@ -112,9 +113,9 @@ def main() -> None:
                 x=segments,
                 y=delay_idx_series.where(delay_idx_series.notna(), None),
                 marker_color=[
-                    COLORS["neutral"]
+                    p["neutral"]
                     if pd.isna(v)
-                    else (COLORS["delayed"] if v > 100 else COLORS["on_time"])
+                    else (p["delayed"] if v > 100 else p["on_time"])
                     for v in delay_idx_series
                 ],
                 text=[
@@ -127,7 +128,7 @@ def main() -> None:
         fig_idx.add_hline(
             y=100,
             line_dash="dash",
-            line_color=COLORS["navy"],
+            line_color=p["chart_ref_line"],
             annotation_text="Cohort Avg = 100",
             annotation_position="top right",
         )
@@ -146,7 +147,7 @@ def main() -> None:
             go.Bar(
                 x=segments,
                 y=valid_seg["total_positive_delay_days_eligible"],
-                marker_color=COLORS["actual"],
+                marker_color=p["actual"],
                 text=[
                     format_total_and_avg_delay_label(v, a)
                     for v, a in zip(
@@ -172,7 +173,7 @@ def main() -> None:
             go.Bar(
                 x=seg_df["Customer Segment"],
                 y=seg_df["canceled_pct_of_total"],
-                marker_color=COLORS["canceled"],
+                marker_color=p["canceled"],
                 text=[
                     f"{r['canceled_pct_of_total']:.2f}%<br>({int(r['canceled_records']):,} / {int(r['total_records']):,})"
                     for _, r in seg_df.iterrows()
@@ -225,9 +226,8 @@ def main() -> None:
         "canceled_records": "Canceled",
         "canceled_pct_of_total": "Canceled % (All)",
     }
-    st.dataframe(
+    render_themed_dataframe(
         seg_table[display_cols].rename(columns=rename_map),
-        width="stretch",
         hide_index=True,
     )
 

@@ -15,7 +15,6 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from backend.src.eda import DELIVERY_STATUS_ORDER  # noqa: E402
 from frontend.dashboard_utils import (  # noqa: E402
-    COLORS,
     ensure_no_pii_columns,
     fmt_days,
     fmt_int,
@@ -25,6 +24,7 @@ from frontend.dashboard_utils import (  # noqa: E402
     render_kpi_card,
     render_note,
     render_section_title,
+    render_themed_dataframe,
     style_plotly_fig,
 )
 
@@ -59,6 +59,7 @@ def main() -> None:
         )
         return
 
+    p = bundle["palette"]
     otd = bundle["otd"]
     delay = bundle["delay"]
     risk = bundle["risk"]
@@ -74,21 +75,21 @@ def main() -> None:
             "Primary Eligible Records",
             fmt_int(bundle["eligible_count"]),
             f"COMPLETE &amp; non-canceled ({fmt_pct(bundle['eligible_count'] / bundle['total_filtered_records'] * 100, 2)} of {fmt_int(bundle['total_filtered_records'])})",
-            COLORS["navy"],
+            p["navy"],
         )
     with r1[1]:
         render_kpi_card(
             "On-Time Delivery Rate",
             fmt_pct(otd["on_time_delivery_rate_pct"], 4),
             f"{fmt_int(otd['on_time_or_early_count'])} / {fmt_int(otd['denominator'])} (Early + Exact On Time)",
-            COLORS["on_time"],
+            p["on_time"],
         )
     with r1[2]:
         render_kpi_card(
             "Delayed Record Rate",
             fmt_pct(otd["delayed_rate_pct"], 4),
             f"{fmt_int(otd['delayed_count'])} / {fmt_int(otd['denominator'])} (duration_diff &gt; 0)",
-            COLORS["delayed"],
+            p["delayed"],
         )
 
     r2 = st.columns(3)
@@ -97,21 +98,21 @@ def main() -> None:
             "Average Positive Delay",
             fmt_days(delay["avg_positive_delay_days"], 4),
             f"Delayed records only ({fmt_int(delay['delayed_records_count'])}) | Median: {fmt_days(delay['median_positive_delay_days'], 1)}",
-            COLORS["actual"],
+            p["actual"],
         )
     with r2[1]:
         render_kpi_card(
             "Late Delivery Risk Ratio",
             fmt_pct(risk["late_delivery_risk_ratio_pct"], 4),
             f"{fmt_int(risk['numerator_risk_1'])} / {fmt_int(risk['denominator'])} (source-supplied flag, not predictive)",
-            COLORS["blue"],
+            p["blue"],
         )
     with r2[2]:
         render_kpi_card(
             "Cancellation Rate",
             fmt_pct(bundle["cancellation_rate_pct"], 2),
             f"{fmt_int(bundle['canceled_count'])} / {fmt_int(bundle['total_filtered_records'])} (all filtered records denom)",
-            COLORS["canceled"],
+            p["canceled"],
         )
 
     # Row 1 charts: Duration classification & Delivery Status
@@ -126,7 +127,7 @@ def main() -> None:
             go.Bar(
                 x=cats,
                 y=counts,
-                marker_color=[COLORS["early"], COLORS["on_time"], COLORS["delayed"]],
+                marker_color=[p["early"], p["on_time"], p["delayed"]],
                 text=[f"{c:,}<br>({p:.2f}%)" for c, p in zip(counts, pcts)],
                 textposition="outside",
                 hovertemplate="<b>%{x}</b><br>Records: %{y:,}<extra></extra>",
@@ -148,7 +149,7 @@ def main() -> None:
                 y=DELIVERY_STATUS_ORDER,
                 x=status_counts,
                 orientation="h",
-                marker_color=[COLORS["early"], COLORS["on_time"], COLORS["delayed"], COLORS["canceled"]],
+                marker_color=[p["early"], p["on_time"], p["delayed"], p["canceled"]],
                 text=[f"{c:,} ({c / tot_n * 100:.1f}%)" for c in status_counts],
                 textposition="outside",
                 hovertemplate="<b>%{y}</b><br>Records: %{x:,}<extra></extra>",
@@ -177,13 +178,13 @@ def main() -> None:
                 name=f"Actual Days (mean={elig_df['Days for shipping (real)'].mean():.2f}d)",
                 x=[f"{int(d)}d" for d in day_values],
                 y=act_counts,
-                marker_color=COLORS["actual"],
+                marker_color=p["actual"],
             ),
             go.Bar(
                 name=f"Scheduled Days (mean={elig_df['Days for shipment (scheduled)'].mean():.2f}d)",
                 x=[f"{int(d)}d" for d in day_values],
                 y=sch_counts,
-                marker_color=COLORS["scheduled"],
+                marker_color=p["scheduled"],
             ),
         ]
     )
@@ -203,28 +204,28 @@ def main() -> None:
             "Primary Eligible (COMPLETE)",
             fmt_int(bundle["eligible_count"]),
             "Used for primary KPIs",
-            COLORS["navy"],
+            p["navy"],
         )
     with cc2:
         render_kpi_card(
             "Non-COMPLETE Non-Canceled",
             fmt_int(bundle["non_complete_non_canceled_count"]),
             "CLOSED, PENDING, PROCESSING, etc.",
-            COLORS["sky"],
+            p["sky"],
         )
     with cc3:
         render_kpi_card(
             "Non-Canceled Reference Total",
             fmt_int(bundle["non_canceled_count"]),
             f"Ref OTD: {fmt_pct(bundle['otd_nc_ref']['on_time_delivery_rate_pct'], 2)}",
-            COLORS["blue"],
+            p["blue"],
         )
     with cc4:
         render_kpi_card(
             "Canceled Records",
             fmt_int(bundle["canceled_count"]),
             "Excluded from primary KPIs",
-            COLORS["canceled"],
+            p["canceled"],
         )
 
     recon_display = ensure_no_pii_columns(bundle["reconciliation_df"]).rename(
@@ -240,7 +241,7 @@ def main() -> None:
         }
     )
     with st.expander("View Full Order Status × Delivery Status Reconciliation Table", expanded=False):
-        st.dataframe(recon_display, width="stretch", hide_index=True)
+        render_themed_dataframe(recon_display, hide_index=True)
 
     # Compact operational insights (strictly computed from live bundle)
     render_section_title("Operational Highlights (Computed Dynamically)")

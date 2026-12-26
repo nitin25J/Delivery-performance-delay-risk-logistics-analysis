@@ -40,26 +40,29 @@ from backend.src.eda import (  # noqa: E402
     CUSTOMER_SEGMENT_ORDER,
     SHIPPING_MODE_ORDER,
 )
+from frontend.theme_manager import (  # noqa: E402
+    DARK_MODE,
+    LIGHT_MODE,
+    THEME_OPTIONS,
+    THEME_STATE_KEY,
+    apply_theme,
+    get_current_theme,
+    get_heatmap_colorscale,
+    get_theme_palette,
+    is_dark_mode,
+    render_sidebar_theme_switcher,
+    set_theme,
+    style_dataframe_for_theme,
+    style_plotly_fig as _theme_style_plotly_fig,
+)
 
-# Enterprise supply-chain color palette (light background, navy/blue accents)
-COLORS = {
-    "navy": "#1B365D",
-    "navy_soft": "#2A4D7C",
-    "blue": "#2B6CB0",
-    "sky": "#4A90C2",
-    "early": "#2E86AB",
-    "on_time": "#2F855A",
-    "delayed": "#C53030",
-    "canceled": "#64748B",
-    "actual": "#DD6B20",
-    "scheduled": "#3182CE",
-    "neutral": "#94A3B8",
-    "bg_card": "#FFFFFF",
-    "bg_page": "#F8FAFC",
-    "border": "#E2E8F0",
-    "text_primary": "#0F172A",
-    "text_muted": "#475569",
-}
+# Default Light Mode palette kept for backward compatibility
+COLORS = get_theme_palette(LIGHT_MODE)
+
+
+def get_active_colors() -> dict[str, str]:
+    """Return the active theme palette (Light Mode or Dark Mode)."""
+    return get_theme_palette()
 
 PII_AND_SENSITIVE_COLUMNS: frozenset[str] = frozenset(
     {
@@ -139,134 +142,9 @@ def ensure_no_pii_columns(df: pd.DataFrame) -> pd.DataFrame:
     return df
 
 
-def inject_dashboard_styles() -> None:
-    """Apply clean enterprise light-theme styling across dashboard pages."""
-    st.markdown(
-        f"""
-        <style>
-            .stApp {{
-                background-color: {COLORS["bg_page"]};
-                color: {COLORS["text_primary"]};
-            }}
-            .block-container {{
-                padding-top: 1.5rem;
-                padding-bottom: 2.5rem;
-                max-width: 1400px;
-            }}
-            .dash-header {{
-                background: linear-gradient(135deg, {COLORS["navy"]} 0%, {COLORS["navy_soft"]} 100%);
-                color: #FFFFFF;
-                padding: 1.15rem 1.5rem;
-                border-radius: 10px;
-                margin-bottom: 1.1rem;
-                box-shadow: 0 2px 8px rgba(27, 54, 93, 0.12);
-            }}
-            .dash-header h1 {{
-                font-size: 1.55rem;
-                font-weight: 700;
-                margin: 0 0 0.25rem 0;
-                color: #FFFFFF;
-                line-height: 1.25;
-            }}
-            .dash-header p {{
-                margin: 0;
-                font-size: 0.92rem;
-                color: #E2E8F0;
-            }}
-            .kpi-card {{
-                background: {COLORS["bg_card"]};
-                border: 1px solid {COLORS["border"]};
-                border-top: 3px solid {COLORS["navy"]};
-                border-radius: 8px;
-                padding: 0.85rem 1rem;
-                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
-                height: 100%;
-                margin-bottom: 0.5rem;
-            }}
-            .kpi-label {{
-                font-size: 0.78rem;
-                font-weight: 600;
-                text-transform: uppercase;
-                letter-spacing: 0.04em;
-                color: {COLORS["text_muted"]};
-                margin-bottom: 0.25rem;
-            }}
-            .kpi-value {{
-                font-size: 1.55rem;
-                font-weight: 700;
-                color: {COLORS["text_primary"]};
-                line-height: 1.15;
-                margin-bottom: 0.2rem;
-            }}
-            .kpi-sub {{
-                font-size: 0.78rem;
-                color: {COLORS["text_muted"]};
-                line-height: 1.25;
-            }}
-            .note-box {{
-                background: #EFF6FF;
-                border-left: 4px solid {COLORS["blue"]};
-                padding: 0.75rem 1rem;
-                border-radius: 0 6px 6px 0;
-                font-size: 0.88rem;
-                color: {COLORS["text_primary"]};
-                margin: 0.6rem 0 1rem 0;
-            }}
-            .warn-box {{
-                background: #FEF3C7;
-                border-left: 4px solid #D97706;
-                padding: 0.75rem 1rem;
-                border-radius: 0 6px 6px 0;
-                font-size: 0.88rem;
-                color: #78350F;
-                margin: 0.6rem 0 1rem 0;
-            }}
-            .insight-box {{
-                background: {COLORS["bg_card"]};
-                border: 1px solid {COLORS["border"]};
-                border-left: 4px solid {COLORS["navy"]};
-                border-radius: 0 8px 8px 0;
-                padding: 0.9rem 1.1rem;
-                margin-top: 0.5rem;
-                font-size: 0.9rem;
-                color: {COLORS["text_primary"]};
-            }}
-            .nav-card {{
-                background: {COLORS["bg_card"]};
-                border: 1px solid {COLORS["border"]};
-                border-radius: 8px;
-                padding: 0.9rem 1rem;
-                height: 100%;
-                margin-bottom: 0.6rem;
-                box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
-            }}
-            .nav-card h4 {{
-                margin: 0 0 0.25rem 0;
-                color: {COLORS["navy"]};
-                font-size: 0.98rem;
-            }}
-            .nav-card p {{
-                margin: 0;
-                font-size: 0.84rem;
-                color: {COLORS["text_muted"]};
-                line-height: 1.35;
-            }}
-            section[data-testid="stSidebar"] {{
-                background-color: #F1F5F9;
-                border-right: 1px solid {COLORS["border"]};
-            }}
-            .section-title {{
-                font-size: 1.05rem;
-                font-weight: 700;
-                color: {COLORS["navy"]};
-                margin: 0.9rem 0 0.4rem 0;
-                border-bottom: 2px solid {COLORS["border"]};
-                padding-bottom: 0.25rem;
-            }}
-        </style>
-        """,
-        unsafe_allow_html=True,
-    )
+def inject_dashboard_styles(theme: str | None = None) -> dict[str, str]:
+    """Apply the active enterprise Light/Dark theme CSS across dashboard pages."""
+    return apply_theme(theme)
 
 
 def render_page_header(title: str, subtitle: str) -> None:
@@ -288,8 +166,8 @@ def render_kpi_card(
     subtext: str = "",
     accent: str | None = None,
 ) -> None:
-    """Render a clean styled KPI card."""
-    border_color = accent or COLORS["navy"]
+    """Render a clean styled KPI card using the active theme accent."""
+    border_color = accent or get_active_colors()["accent"]
     sub_html = f'<div class="kpi-sub">{subtext}</div>' if subtext else ""
     st.markdown(
         f"""
@@ -301,6 +179,19 @@ def render_kpi_card(
         """,
         unsafe_allow_html=True,
     )
+
+
+def render_themed_dataframe(
+    df: pd.DataFrame,
+    hide_index: bool = True,
+    height: int | None = None,
+) -> None:
+    """Render a sortable ``st.dataframe`` styled for the active Light/Dark theme."""
+    styled = style_dataframe_for_theme(df)
+    kwargs: dict[str, Any] = {"width": "stretch", "hide_index": hide_index}
+    if height is not None:
+        kwargs["height"] = height
+    st.dataframe(styled, **kwargs)
 
 
 def render_section_title(text: str) -> None:
@@ -320,29 +211,13 @@ def render_empty_state(message: str, detail: str = "") -> None:
     st.info(f"**{message}**{detail_text}")
 
 
-def style_plotly_fig(fig: go.Figure, height: int = 360) -> go.Figure:
-    """Apply consistent enterprise styling to a Plotly figure."""
-    fig.update_layout(
-        height=height,
-        template="plotly_white",
-        paper_bgcolor="#FFFFFF",
-        plot_bgcolor="#FFFFFF",
-        font=dict(family="Segoe UI, Arial, sans-serif", color=COLORS["text_primary"], size=12),
-        title=dict(font=dict(size=14, color=COLORS["navy"]), x=0.02, xanchor="left"),
-        margin=dict(l=40, r=28, t=58, b=46),
-        legend=dict(
-            orientation="h",
-            yanchor="top",
-            y=-0.16,
-            xanchor="center",
-            x=0.5,
-            font=dict(size=11),
-        ),
-        hoverlabel=dict(bgcolor="#FFFFFF", font_size=12, font_color=COLORS["text_primary"]),
-    )
-    fig.update_xaxes(showgrid=False, linecolor=COLORS["border"])
-    fig.update_yaxes(gridcolor="#EEF2F7", linecolor=COLORS["border"])
-    return fig
+def style_plotly_fig(
+    fig: go.Figure,
+    height: int = 360,
+    theme: str | None = None,
+) -> go.Figure:
+    """Apply consistent enterprise Light/Dark theme styling to a Plotly figure."""
+    return _theme_style_plotly_fig(fig, height=height, theme=theme)
 
 
 def load_dashboard_dataset_source(
@@ -596,7 +471,8 @@ def load_and_prepare_page(
         layout="wide",
         initial_sidebar_state="expanded",
     )
-    inject_dashboard_styles()
+    active_theme = render_sidebar_theme_switcher()
+    palette = inject_dashboard_styles(active_theme)
     render_page_header(header_title, header_subtitle)
 
     try:
@@ -645,6 +521,8 @@ def load_and_prepare_page(
     bundle["selected_filters"] = selected
     bundle["data_source"] = data_source
     bundle["filter_options"] = options
+    bundle["theme_mode"] = active_theme
+    bundle["palette"] = palette
 
     if is_filtered and not bundle["is_empty_filter"]:
         render_note(

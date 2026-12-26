@@ -13,7 +13,6 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from frontend.dashboard_utils import (  # noqa: E402
-    COLORS,
     ensure_no_pii_columns,
     fmt_int,
     fmt_pct,
@@ -21,6 +20,7 @@ from frontend.dashboard_utils import (  # noqa: E402
     render_empty_state,
     render_note,
     render_section_title,
+    render_themed_dataframe,
     style_plotly_fig,
 )
 
@@ -75,6 +75,7 @@ def main() -> None:
         render_empty_state("No regions have eligible records under the current filters.")
         return
 
+    p = bundle["palette"]
     overall_rate = bundle["overall_cohort_delay_rate_pct"]
     chart_height = max(360, 26 * len(valid_reg) + 120)
 
@@ -89,7 +90,7 @@ def main() -> None:
                 x=rate_sorted["delayed_rate_pct_eligible"],
                 orientation="h",
                 marker_color=[
-                    COLORS["actual"] if lv else COLORS["delayed"]
+                    p["actual"] if lv else p["delayed"]
                     for lv in rate_sorted["is_low_volume_group"]
                 ],
                 text=[
@@ -104,7 +105,7 @@ def main() -> None:
             fig_rate.add_vline(
                 x=overall_rate,
                 line_dash="dash",
-                line_color=COLORS["navy"],
+                line_color=p["chart_ref_line"],
                 annotation_text=f"Cohort Avg ({overall_rate:.1f}%)",
                 annotation_position="top right",
             )
@@ -129,7 +130,7 @@ def main() -> None:
             )
         else:
             bar_colors = [
-                COLORS["delayed"] if v > 100 else COLORS["on_time"]
+                p["delayed"] if v > 100 else p["on_time"]
                 for v in idx_valid["regional_delay_index"]
             ]
             fig_idx = go.Figure(
@@ -150,7 +151,7 @@ def main() -> None:
             fig_idx.add_vline(
                 x=100,
                 line_dash="dash",
-                line_color=COLORS["navy"],
+                line_color=p["chart_ref_line"],
                 annotation_text="Benchmark = 100",
                 annotation_position="top right",
             )
@@ -188,9 +189,8 @@ def main() -> None:
         "canceled_pct_of_total": "Canceled % (All)",
         "sample_size_flag": "Sample Flag",
     }
-    st.dataframe(
+    render_themed_dataframe(
         reg_df[display_cols].rename(columns=rename_map),
-        width="stretch",
         hide_index=True,
     )
     st.caption(
