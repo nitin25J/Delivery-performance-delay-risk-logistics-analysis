@@ -551,3 +551,71 @@ flowchart TD
 
 > **Interpretation Note:** These are observational findings from the available dataset. They identify patterns and differences, not proven causes of delivery delays.
 
+
+
+## 11. Methodology, Limitations & Analytical Scope
+
+### Analysis Methodology
+
+The analysis follows a structured workflow from raw data ingestion to KPI interpretation.
+
+```mermaid
+flowchart TD
+    A["Source Dataset<br/>180,519 Records"] --> B["Data Ingestion & Validation"]
+    B --> C["Data Cleaning<br/>Encoding, Missing Values & Normalization"]
+    C --> D["Cleaned Dataset<br/>180,519 Records"]
+    D --> E["Cancellation & Completeness Checks"]
+
+    E --> F["Non-Canceled Reference Cohort<br/>172,765 Records"]
+    E --> G["Canceled Records<br/>7,754 Records"]
+
+    F --> H["Primary Eligible Cohort<br/>59,491 Complete Records"]
+    H --> I["EDA & KPI Computation"]
+    I --> J["Dashboard & Business Insights"]
+
+    classDef source fill:#17365D,stroke:#4A90C2,color:#FFFFFF
+    classDef process fill:#E8F1FA,stroke:#4A90C2,color:#17365D
+    classDef output fill:#28543F,stroke:#61A982,color:#FFFFFF
+
+    class A,D,F,G,H source
+    class B,C,E,I process
+    class J output
+```
+
+### Cohort Definition
+
+| Cohort | Records | Purpose |
+|---|---:|---|
+| Full Dataset | 180,519 | Overall dataset reference |
+| Non-Canceled Reference Cohort | 172,765 | Supporting analysis of non-canceled records |
+| Canceled Records | 7,754 | Cancellation-related analysis |
+| Primary Eligible Cohort | 59,491 | Main delivery KPI calculations |
+
+The primary eligible cohort consists of complete, non-canceled records and represents approximately **32.96%** of the full dataset.
+
+### Analytical Approach
+
+- **Data Preparation:** Encoding fallback, missing-value handling, whitespace normalization and data validation.
+- **Exploratory Analysis:** Examine delivery outcomes, delay duration, shipping modes, regions and customer segments.
+- **KPI Computation:** Calculate five defined performance indicators using documented cohort rules.
+- **Comparative Analysis:** Compare observed delivery patterns across operational dimensions.
+- **Visualization:** Present findings through interactive dashboard pages and supporting charts.
+
+### Limitations & Scope
+
+| Limitation | Analytical Implication |
+|---|---|
+| Dataset Provenance | The dataset is derived from the public DataCo SMART SUPPLY CHAIN dataset, not verified APL Logistics operational data. |
+| Record-Level Data | Each observation represents a record; a unique shipment-level identifier was not verified. |
+| Predictive Modeling | The late-delivery risk ratio uses a source-provided deterministic flag. It is not an ML prediction model. |
+| Custom Indices | SMEI and RDI are project-defined analytical measures, not standardized industry benchmarks. |
+| Causal Inference | Observed associations and differences do not establish causal relationships. |
+| Data Availability | Analysis is limited to the fields and records available in the source dataset. |
+
+### Important Interpretation Notes
+
+- The main delivery KPIs use the **59,491-record primary eligible cohort**, unless otherwise stated.
+- The late-delivery risk flag is a deterministic source field and was checked against duration-based delay classification for non-canceled records.
+- SMEI and RDI are intended for comparative analysis within this project.
+- Results should not be interpreted as verified operational performance measurements for APL Logistics.
+
