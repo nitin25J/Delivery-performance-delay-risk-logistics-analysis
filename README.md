@@ -434,3 +434,87 @@ Delivery-performance-delay-risk-logistics-analysis/
 
 
 
+## 8. Installation & Local Setup
+
+### Setup Workflow
+
+```mermaid
+flowchart TD
+    A["Clone Repository"] --> B["Create Virtual Environment"]
+    B --> C["Install Dependencies"]
+    C --> D["Place Raw Dataset"]
+    D --> E["Run Data Cleaning Pipeline"]
+    E --> F["Generate Processed Dataset"]
+    F --> G["Launch Streamlit Dashboard"]
+
+    classDef step fill:#17365D,stroke:#4A90C2,color:#FFFFFF
+    classDef output fill:#28543F,stroke:#61A982,color:#FFFFFF
+
+    class A,B,C,D,E,G step
+    class F output
+```
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/nitin25J/Delivery-performance-delay-risk-logistics-analysis.git
+
+cd Delivery-performance-delay-risk-logistics-analysis
+```
+
+### 2. Create and Activate a Virtual Environment
+
+**Windows PowerShell**
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+** macOS / Linux**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Install Dependencies
+
+```bash
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 4. Prepare the Dataset
+
+Place the project raw input CSV at:
+
+```text
+dataset/raw/APL_Logistics.csv
+```
+
+The cleaning pipeline generates the processed dataset at:
+
+```text
+dataset/processed/cleaned_logistics.csv
+```
+
+**Important:** The public 10-column minimized dataset is not a substitute for the full input required by the cleaning and analytics pipeline.
+
+### 5. Run the Data Cleaning Pipeline
+
+From the repository root:
+
+```bash
+python -m backend.src.data_cleaning
+```
+
+### 6. Launch the Dashboard
+
+```bash
+streamlit run frontend/app.py
+```
+
+Streamlit will provide a local browser address after the application starts.
+
+
+
+
