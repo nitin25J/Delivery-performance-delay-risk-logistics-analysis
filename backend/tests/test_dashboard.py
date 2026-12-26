@@ -177,4 +177,3 @@ def test_format_total_and_avg_delay_label_handles_missing_avg() -> None:
     assert format_total_and_avg_delay_label(0.0, float("nan")) == "0d<br>(No delayed records)"
     assert format_total_and_avg_delay_label(0.0, None) == "0d<br>(No delayed records)"
     assert "avg 0.00d" not in format_total_and_avg_delay_label(0.0, float("nan"))
-
