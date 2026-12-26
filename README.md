@@ -105,3 +105,68 @@ The dataset used for the analysis is a verified derivative of the publicly avail
 **Important:** The dataset is not verified APL Logistics operational data. Its local filename reflects the internship project packaging; its verified provenance is the public DataCo research dataset. The public derivative includes documented column omissions and data transformations.
 
 
+
+
+## 2. Dataset Summary
+
+The project uses a verified derivative of the public DataCo supply chain research dataset. The same 180,519 records are retained throughout the processing pipeline.
+
+### Dataset Statistics
+
+| Dataset Stage | Records | Columns | Encoding |
+|---|---:|---:|---|
+| Official DataCo V5 | 180,519 | 53 | cp1252 |
+| Local Raw Dataset | 180,519 | 40 | cp1252 |
+| Cleaned Dataset | 180,519 | 45 | UTF-8 |
+| Public Minimized Dataset | 180,519 | 10 | UTF-8 |
+
+### Data Processing Flow
+
+```mermaid
+flowchart TD
+    A["Official DataCo V5<br/>180,519 Records · 53 Columns"]
+    B["Local Raw Dataset<br/>180,519 Records · 40 Columns"]
+    C["Data Ingestion<br/>Encoding fallback · Schema checks"]
+    D["Data Cleaning<br/>Missing-value repair · Normalization"]
+    E["Cleaned Dataset<br/>180,519 Records · 45 Columns"]
+    F["Data Minimization<br/>Remove unnecessary identifying fields"]
+    G["Public Dataset<br/>180,519 Records · 10 Columns"]
+    H["Hugging Face Hub<br/>Public dataset hosting"]
+
+    A -. "Verified provenance" .-> B
+    B --> C
+    C --> D
+    D --> E
+    E --> F
+    F --> G
+    G --> H
+
+    style A fill:#253B5B,color:#FFFFFF,stroke:#5484C8
+    style B fill:#253B5B,color:#FFFFFF,stroke:#5484C8
+    style C fill:#174B65,color:#FFFFFF,stroke:#48A6C8
+    style D fill:#174B65,color:#FFFFFF,stroke:#48A6C8
+    style E fill:#244B70,color:#FFFFFF,stroke:#5484C8
+    style F fill:#594525,color:#FFFFFF,stroke:#D3A64B
+    style G fill:#28543F,color:#FFFFFF,stroke:#61A982
+    style H fill:#28543F,color:#FFFFFF,stroke:#61A982
+```
+
+### Data Quality and Transformation
+
+- **Encoding:** Raw data was successfully loaded using `cp1252` and the cleaned output was saved as UTF-8.
+- **Missing Values:** 11 missing cells in the raw dataset were addressed through documented remediation; the cleaned dataset contains zero missing cells.
+- **Duplicates:** No exact duplicate rows were identified.
+- **Data Preservation:** All 180,519 records were retained; the original raw dataset was not modified.
+- **Column Minimization:** The public dataset retains only 10 operational columns needed for the analytical dashboard.
+- **Privacy:** Identified customer fields, unnecessary identifiers and unverified coordinates were excluded from the public dataset.
+
+### Public Dataset
+
+The minimized dataset is available through Hugging Face:
+
+[View Public Logistics Dataset](https://huggingface.co/datasets/Nitin25j/delivery-performance-logistics-public-data)
+
+The public derivative is distributed under **CC BY 4.0**, with source attribution and documented modifications.
+
+**Note:** The analytical unit of observation is a data record, not a verified unique physical shipment.
+
