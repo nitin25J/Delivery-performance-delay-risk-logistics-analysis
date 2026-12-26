@@ -296,3 +296,36 @@ A project-defined index comparing each region's delayed-record rate against the 
 > **Methodological note:** KPI-4 and KPI-5 are project-defined descriptive indices, not externally standardized industry benchmarks. All five KPIs are record-level indicators, and the observed comparisons do not establish causality.
 
 
+
+## 5. Interactive Dashboard
+
+The project includes an interactive **Streamlit dashboard** with an executive landing page and five analytical pages. It provides centralized KPI monitoring, visual comparisons and interactive filtering.
+
+**Live Dashboard:** [Open Logistics Analytics Dashboard](https://delivery-logistics-dashboard.streamlit.app/)
+
+### Dashboard Pages
+
+| Page | Key Features |
+|---|---|
+| Executive Landing Page | Project overview, headline KPI cards, cohort methodology and navigation |
+| Delivery Overview | Delivery outcomes, actual vs. scheduled duration and cohort reconciliation |
+| Delay Risk Analysis | Source risk-flag analysis, delay classification and cancellation patterns |
+| Shipping Mode Comparison | Shipping-mode delay rates, efficiency indices and positive-delay burden |
+| Regional Analysis | Regional delay rates, Regional Delay Index and low-volume warnings |
+| Customer Segment Analysis | Segment-wise delivery outcomes, delay rates and cancellation comparisons |
+
+### Interactive Features
+
+- **Shared Filters:** Market, Order Region, Shipping Mode and Customer Segment.
+- **Dynamic KPIs:** Metrics and benchmarks recalculate based on selected filters.
+- **Interactive Charts:** Plotly visualizations for exploring delivery patterns and comparisons.
+- **Theme Switching:** Light Mode and Dark Mode.
+- **Data Governance:** Dashboard outputs and exports are restricted to aggregate, non-identifying metrics.
+- **Empty-State Handling:** Graceful responses when selected filters return no eligible records.
+
+### Dashboard Access
+
+The application is deployed through **Streamlit Community Cloud** and uses the public minimized logistics dataset hosted on Hugging Face Hub, with support for local-first data loading.
+
+[Access the Live Application](https://delivery-logistics-dashboard.streamlit.app/)
+
