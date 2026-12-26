@@ -233,3 +233,66 @@ flowchart TD
 - **Testing:** Automated tests validate data cleaning, KPI results, dashboard behaviour and theme functionality.
 - **Deployment:** The dashboard runs on Streamlit Community Cloud, while the minimized public dataset is hosted on Hugging Face Hub.
 
+
+## 4. Key Performance Indicators
+
+The analytics engine implements five record-level KPIs using the **primary eligible cohort of 59,491 completed, non-cancelled records**.
+
+### KPI Results
+
+| KPI | Performance Indicator | Result |
+|---|---|---:|
+| KPI-1 | On-Time Delivery Rate (Early + Exact) | **42.5140%** |
+| KPI-2 | Average Positive Delivery Delay | **1.5969 days** |
+| KPI-3 | Late Delivery Risk Ratio | **57.4860%** |
+| KPI-4 | Shipping Mode Efficiency Index | **51.3213 – 88.1163** |
+| KPI-5 | Regional Delay Index | **94.3260 – 106.1378** |
+
+### KPI Definitions and Findings
+
+**1. On-Time Delivery Rate**
+
+Measures the percentage of eligible records delivered early or exactly within the scheduled shipping duration.
+
+- Result: 42.5140%
+- Early deliveries: 23.7616%
+- Exact on-time deliveries: 18.7524%
+- Delayed records: 57.4860%
+
+**2. Average Positive Delivery Delay**
+
+Measures the average number of days late, considering only records whose actual shipping duration exceeds the scheduled duration.
+
+- Result: 1.5969 days
+- Median delay: 1 day
+- Maximum delay: 4 days
+
+**3. Late Delivery Risk Ratio**
+
+Measures the proportion of records carrying the source-provided `Late_delivery_risk` flag.
+
+- Result: 57.4860%
+- Disagreements with duration-based delay classification in non-cancelled records: 0.
+
+This is a source-supplied deterministic indicator, not an independent machine-learning prediction.
+
+**4. Shipping Mode Efficiency Index**
+
+A project-defined comparative index measuring normalized positive-delay burden across shipping modes.
+
+- Highest: Same Day — 88.1163
+- Lowest: Second Class — 51.3213
+- First Class recorded a 100.00% delayed rate, with delays bounded at one day.
+
+**5. Regional Delay Index**
+
+A project-defined index comparing each region's delayed-record rate against the overall primary-cohort delay rate. A value of 100 represents the cohort average.
+
+- Highest: South of USA — 106.1378
+- Lowest: West Africa — 94.3260
+
+**Interpretation:** Shipping modes exhibit the largest observed performance differences, while regional, market and customer-segment results remain comparatively close.
+
+> **Methodological note:** KPI-4 and KPI-5 are project-defined descriptive indices, not externally standardized industry benchmarks. All five KPIs are record-level indicators, and the observed comparisons do not establish causality.
+
+
