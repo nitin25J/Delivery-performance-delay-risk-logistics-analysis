@@ -653,3 +653,50 @@ flowchart TD
 
 The IEEE-style document is a project research working paper. It has not been represented as formally peer-reviewed or published in an academic journal or conference.
 
+
+## 13. Future Enhancements
+
+The platform can be extended with additional analytical capabilities and operational intelligence.
+
+### Enhancement Roadmap
+
+```mermaid id="m2q8vp"
+flowchart TD
+    A["Current Analytics Platform"] --> B["Predictive Analytics"]
+    A --> C["Advanced Monitoring"]
+    A --> D["Expanded Data Integration"]
+    A --> E["Decision Support"]
+
+    B --> B1["ML-Based Delay Prediction"]
+    B --> B2["Model Explainability"]
+
+    C --> C1["Performance Trend Monitoring"]
+    C --> C2["Automated Reports & Alerts"]
+
+    D --> D1["Shipment-Level Identifiers"]
+    D --> D2["Additional Logistics Data Sources"]
+
+    E --> E1["Delay Risk Recommendations"]
+    E --> E2["Scenario-Based Analysis"]
+
+    classDef current fill:#17365D,stroke:#4A90C2,color:#FFFFFF
+    classDef future fill:#E8F1FA,stroke:#4A90C2,color:#17365D
+
+    class A current
+    class B,C,D,E,B1,B2,C1,C2,D1,D2,E1,E2 future
+```
+
+### Potential Improvements
+
+| Area | Proposed Enhancement |
+|---|---|
+| Predictive Analytics | Develop and evaluate ML models for delivery-delay prediction using suitable labeled data |
+| Explainable AI | Identify influential features behind model predictions |
+| Monitoring | Add historical performance trends and automated reporting |
+| Data Integration | Integrate verified shipment-level operational data where available |
+| Decision Support | Develop recommendations and scenario analysis for logistics planning |
+| Scalability | Improve data processing and dashboard performance for larger datasets |
+
+> **Note:** Predictive modeling and operational recommendations would require appropriate data, validation and evaluation before being used for real-world decisions.
+
+
