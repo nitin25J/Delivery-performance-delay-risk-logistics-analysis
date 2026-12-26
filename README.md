@@ -619,3 +619,37 @@ The primary eligible cohort consists of complete, non-canceled records and repre
 - SMEI and RDI are intended for comparative analysis within this project.
 - Results should not be interpreted as verified operational performance measurements for APL Logistics.
 
+
+
+## 12. Research Paper & Documentation
+
+The project includes research documentation covering the problem context, dataset, methodology, KPI definitions, analytical findings and limitations.
+
+### Research Documentation
+
+| Document | Description |
+|---|---|
+| [Executive Summary](backend/reports/phase8/executive_summary.md) | Concise overview of the project, methodology and key findings |
+| [Research Paper](backend/reports/phase8/research_paper.md) | Detailed explanation of the analysis and results |
+| [IEEE-Style Manuscript (PDF)](backend/reports/phase8/ieee_manuscript/research_paper_ieee.pdf) | Final formatted research manuscript |
+
+### Documentation Workflow
+
+```mermaid
+flowchart TD
+    A["Project Implementation"] --> B["Research & Analysis"]
+    B --> C["Executive Summary"]
+    B --> D["Detailed Research Paper"]
+    D --> E["IEEE-Style PDF Manuscript"]
+
+    classDef source fill:#17365D,stroke:#4A90C2,color:#FFFFFF
+    classDef output fill:#28543F,stroke:#61A982,color:#FFFFFF
+
+    class A,B source
+    class C,D,E output
+```
+
+### Research Note
+
+The IEEE-style document is a project research working paper. It has not been represented as formally peer-reviewed or published in an academic journal or conference.
+
