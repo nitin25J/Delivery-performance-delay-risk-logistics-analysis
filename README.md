@@ -170,3 +170,66 @@ The public derivative is distributed under **CC BY 4.0**, with source attributio
 
 **Note:** The analytical unit of observation is a data record, not a verified unique physical shipment.
 
+
+
+## 3. System Architecture
+
+The application follows a modular architecture that separates data processing, analytical computation, dashboard presentation, testing and public data hosting.
+
+### Architecture Flow
+
+```mermaid
+flowchart TD
+    A["DATA SOURCES<br/>Raw CSV · Cleaned CSV<br/>Public Minimized CSV"]
+
+    B["INGESTION & CLEANING<br/>Pandas Data Loader<br/>Encoding Fallback · Validation<br/>Data Quality Checks"]
+
+    C["ANALYTICS ENGINE<br/>Exploratory Data Analysis<br/>Cohort Reconciliation<br/>Five KPI Calculations"]
+
+    D["PRESENTATION LAYER<br/>Streamlit Dashboard<br/>Executive Landing Page<br/>Five Analytical Pages"]
+
+    E["QUALITY & VALIDATION<br/>78 Automated Tests<br/>pytest · Streamlit AppTest<br/>Regression Checks"]
+
+    F["DATA GOVERNANCE<br/>10-Column Public Dataset<br/>Identified Customer Fields Removed<br/>CC BY 4.0 Attribution"]
+
+    G["DEPLOYMENT & HOSTING<br/>GitHub · Hugging Face Hub<br/>Streamlit Community Cloud"]
+
+    A --> B --> C --> D
+
+    E -. "Validates" .-> B
+    E -. "Validates" .-> C
+    E -. "Validates" .-> D
+
+    F -. "Governs public data" .-> A
+    G -. "Hosts application and data" .-> D
+    G -. "Hosts public dataset" .-> F
+
+    style A fill:#253B5B,color:#FFFFFF,stroke:#5484C8
+    style B fill:#174B65,color:#FFFFFF,stroke:#48A6C8
+    style C fill:#46366B,color:#FFFFFF,stroke:#987BD3
+    style D fill:#654522,color:#FFFFFF,stroke:#D3A64B
+    style E fill:#28543F,color:#FFFFFF,stroke:#61A982
+    style F fill:#28543F,color:#FFFFFF,stroke:#61A982
+    style G fill:#35465E,color:#FFFFFF,stroke:#829AB8
+```
+
+### Architecture Components
+
+| Layer | Main Responsibilities |
+|---|---|
+| Data Sources | Raw, cleaned and public minimized datasets |
+| Ingestion & Cleaning | Encoding fallback, preprocessing and validation |
+| Analytics Engine | EDA, cohort definitions and centralized KPI calculations |
+| Presentation | Streamlit dashboard, filters, charts and themes |
+| Quality & Validation | Automated analytics and dashboard regression tests |
+| Data Governance | Public data minimization and source attribution |
+| Deployment | GitHub source control, Hugging Face dataset hosting and Streamlit Cloud |
+
+### Application Design
+
+- **Backend:** Centralized analytics modules maintain reusable KPI calculations and data-processing logic.
+- **Frontend:** Streamlit presents interactive charts, KPI cards, filters and analytical pages.
+- **Data Loading:** The application supports local-first loading with a public dataset URL fallback.
+- **Testing:** Automated tests validate data cleaning, KPI results, dashboard behaviour and theme functionality.
+- **Deployment:** The dashboard runs on Streamlit Community Cloud, while the minimized public dataset is hosted on Hugging Face Hub.
+
