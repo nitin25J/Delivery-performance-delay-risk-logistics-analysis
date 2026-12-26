@@ -7,8 +7,13 @@ original dataset.
 
 from __future__ import annotations
 
+import io
+import os
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import Request, urlopen
 
 import pandas as pd
 
@@ -19,7 +24,28 @@ DEFAULT_DATA_PATH = resolve_project_path(Path("dataset") / "raw" / "APL_Logistic
 DEFAULT_PROCESSED_DATA_PATH = resolve_project_path(
     Path("dataset") / "processed" / "cleaned_logistics.csv"
 )
+DEFAULT_PUBLIC_DATASET_PATH = resolve_project_path(
+    Path("dataset") / "public" / "cleaned_logistics_public.csv"
+)
+PUBLIC_DATASET_URL_ENV_VAR = "PUBLIC_DATASET_URL"
+DEFAULT_PUBLIC_DATASET_URL: str | None = (
+    "https://huggingface.co/datasets/Nitin25j/"
+    "delivery-performance-logistics-public-data/resolve/main/"
+    "cleaned_logistics_public.csv"
+)
 FALLBACK_ENCODINGS: tuple[str, ...] = ("utf-8", "cp1252", "latin-1")
+REQUIRED_PUBLIC_COLUMNS: tuple[str, ...] = (
+    "Days for shipping (real)",
+    "Days for shipment (scheduled)",
+    "Delivery Status",
+    "Late_delivery_risk",
+    "Order Status",
+    "Shipping Mode",
+    "Order Region",
+    "Order Country",
+    "Market",
+    "Customer Segment",
+)
 
 
 def get_data_path(filepath: str | Path | None = None) -> Path:
@@ -135,3 +161,89 @@ def save_dataframe(
     ensure_directory(output_path.parent)
     df.to_csv(output_path, index=index, encoding=encoding)
     return output_path
+
+
+def get_configured_public_dataset_url() -> str | None:
+    """Return the configured unauthenticated public dataset URL, if any.
+
+    Reads ``PUBLIC_DATASET_URL`` from the environment, falling back to
+    ``DEFAULT_PUBLIC_DATASET_URL`` (``None`` until an actual public URL exists).
+    """
+    env_url = os.environ.get(PUBLIC_DATASET_URL_ENV_VAR, "").strip()
+    if env_url:
+        return env_url
+    if DEFAULT_PUBLIC_DATASET_URL and DEFAULT_PUBLIC_DATASET_URL.strip():
+        return DEFAULT_PUBLIC_DATASET_URL.strip()
+    return None
+
+
+def validate_dataset_columns(
+    df: pd.DataFrame,
+    required_columns: tuple[str, ...] = REQUIRED_PUBLIC_COLUMNS,
+) -> None:
+    """Raise ``ValueError`` if any required analytical column is missing."""
+    missing = [col for col in required_columns if col not in df.columns]
+    if missing:
+        raise ValueError(
+            f"Loaded dataset is missing required columns: {missing}"
+        )
+
+
+def load_public_dataset(
+    url: str,
+    timeout: int = 30,
+    required_columns: tuple[str, ...] = REQUIRED_PUBLIC_COLUMNS,
+) -> pd.DataFrame:
+    """Download and validate a public CSV dataset without authentication.
+
+    Args:
+        url: Direct unauthenticated ``http://`` or ``https://`` CSV URL.
+        timeout: Network timeout in seconds. Defaults to ``30``.
+        required_columns: Columns required for KPI and dashboard execution.
+
+    Returns:
+        Validated ``pandas.DataFrame``.
+
+    Raises:
+        ValueError: If URL scheme is invalid, payload is empty, or required
+            columns are missing.
+        RuntimeError: If the HTTP download fails or times out.
+    """
+    cleaned_url = (url or "").strip()
+    parsed = urlparse(cleaned_url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError(
+            f"Invalid public dataset URL '{url}'. Must start with http:// or https://."
+        )
+
+    request = Request(cleaned_url, headers={"User-Agent": "LogisticsDashboard/1.0"})
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            status = getattr(response, "status", 200)
+            if status >= 400:
+                raise RuntimeError(
+                    f"Public dataset download failed with HTTP status {status}."
+                )
+            payload = response.read()
+    except HTTPError as exc:
+        raise RuntimeError(
+            f"Public dataset download failed with HTTP {exc.code}: {exc.reason}"
+        ) from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(
+            f"Unable to download public dataset from host '{parsed.netloc}': {exc}"
+        ) from exc
+
+    if not payload or not payload.strip():
+        raise ValueError("Downloaded public dataset response is empty.")
+
+    try:
+        df = pd.read_csv(io.BytesIO(payload), encoding="utf-8")
+    except Exception as exc:
+        raise ValueError(f"Downloaded public dataset could not be parsed as UTF-8 CSV: {exc}") from exc
+
+    if "Customer Zipcode" in df.columns:
+        df["Customer Zipcode"] = df["Customer Zipcode"].astype("string")
+
+    validate_dataset_columns(df, required_columns=required_columns)
+    return df

@@ -29,6 +29,13 @@ from backend.src.analytics import (  # noqa: E402
     generate_group_kpi_tables,
     load_kpi_dataset,
 )
+from backend.src.data_loader import (  # noqa: E402
+    DEFAULT_PROCESSED_DATA_PATH,
+    PUBLIC_DATASET_URL_ENV_VAR,
+    get_configured_public_dataset_url,
+    load_public_dataset,
+    validate_dataset_columns,
+)
 from backend.src.eda import (  # noqa: E402
     CUSTOMER_SEGMENT_ORDER,
     SHIPPING_MODE_ORDER,
@@ -338,9 +345,41 @@ def style_plotly_fig(fig: go.Figure, height: int = 360) -> go.Figure:
     return fig
 
 
-@st.cache_data(show_spinner="Loading cleaned logistics dataset...")
+def load_dashboard_dataset_source(
+    public_url: str | None = None,
+    timeout: int = 30,
+) -> tuple[pd.DataFrame, str]:
+    """Load the dashboard dataset locally first, else from an unauthenticated public URL.
+
+    Never substitutes synthetic data or uses authentication credentials.
+    Returns ``(dataframe, source_mode)`` where ``source_mode`` is ``"local"``
+    or ``"public_url"``.
+    """
+    if DEFAULT_PROCESSED_DATA_PATH.is_file():
+        df, _ = load_kpi_dataset()
+        validate_dataset_columns(df)
+        return df, "local"
+
+    target_url = (public_url or "").strip() or get_configured_public_dataset_url()
+    if target_url:
+        df = load_public_dataset(target_url, timeout=timeout)
+        return df, "public_url"
+
+    raise FileNotFoundError(
+        f"Local cleaned dataset not found at 'dataset/processed/{DEFAULT_PROCESSED_DATA_PATH.name}' "
+        f"and no {PUBLIC_DATASET_URL_ENV_VAR} is configured."
+    )
+
+
+@st.cache_data(max_entries=1, show_spinner="Loading logistics dataset...")
+def load_dashboard_data_cached(public_url: str | None = None) -> tuple[pd.DataFrame, str]:
+    """Cache dataset loading (local-first, then public URL) to prevent repeated downloads."""
+    return load_dashboard_dataset_source(public_url=public_url)
+
+
+@st.cache_data(max_entries=1, show_spinner="Loading cleaned logistics dataset...")
 def load_cleaned_data_cached() -> tuple[pd.DataFrame, str]:
-    """Cache the cleaned CSV load while preserving ``Customer Zipcode`` as string."""
+    """Backward-compatible wrapper returning the cached local cleaned dataset."""
     return load_kpi_dataset()
 
 
@@ -561,15 +600,21 @@ def load_and_prepare_page(
     render_page_header(header_title, header_subtitle)
 
     try:
-        raw_df, _ = load_cleaned_data_cached()
+        raw_df, data_source = load_dashboard_data_cached()
     except FileNotFoundError:
         st.error(
-            "Cleaned dataset not found at `dataset/processed/cleaned_logistics.csv`."
+            "Dataset unavailable: local `dataset/processed/cleaned_logistics.csv` "
+            f"was not found and `{PUBLIC_DATASET_URL_ENV_VAR}` is not configured."
         )
         st.info(
-            "Run `python -m backend.src.data_cleaning` from the project root to "
-            "generate the cleaned dataset locally."
+            "For local use, run `python -m backend.src.data_cleaning`. "
+            f"For cloud hosting, set `{PUBLIC_DATASET_URL_ENV_VAR}` to a verified "
+            "unauthenticated direct-download CSV URL."
         )
+        return None
+    except (RuntimeError, ValueError) as exc:
+        st.error(f"Unable to load or validate the logistics dataset: {exc}")
+        st.info("Verify the public dataset URL is reachable and matches the required 10-column schema.")
         return None
     except Exception:
         st.error("Unable to load the cleaned logistics dataset due to an unexpected format issue.")
@@ -598,6 +643,7 @@ def load_and_prepare_page(
         return None
 
     bundle["selected_filters"] = selected
+    bundle["data_source"] = data_source
     bundle["filter_options"] = options
 
     if is_filtered and not bundle["is_empty_filter"]:
