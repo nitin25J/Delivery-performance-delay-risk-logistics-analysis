@@ -700,3 +700,37 @@ flowchart TD
 > **Note:** Predictive modeling and operational recommendations would require appropriate data, validation and evaluation before being used for real-world decisions.
 
 
+## 14. Dataset Attribution, License & Project Links
+
+### Dataset Attribution
+
+This project uses a modified derivative of the publicly available **DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS** dataset.
+
+**Original Dataset:** Fabian Constante, Fernando Silva and António Pereira, *DataCo SMART SUPPLY CHAIN FOR BIG DATA ANALYSIS*, Mendeley Data, Version 5.
+
+- [Original Dataset — Mendeley Data](https://doi.org/10.17632/8gx2fvg2k6.5)
+- **License:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/)
+
+The public derivative used in this project was modified through data minimization and removal of direct identifying fields. The original dataset is not verified APL Logistics operational data.
+
+### Project Links
+
+| Resource | Link |
+|---|---|
+| GitHub Repository | [View Source Code](https://github.com/nitin25J/Delivery-performance-delay-risk-logistics-analysis) |
+| Live Dashboard | [Open Streamlit Dashboard](https://delivery-logistics-dashboard.streamlit.app/) |
+| Public Dataset | [Hugging Face Dataset](https://huggingface.co/datasets/Nitin25j/delivery-performance-logistics-public-data) |
+| Research Paper | [IEEE-Style PDF](backend/reports/phase8/ieee_manuscript/research_paper_ieee.pdf) |
+
+---
+
+<div align="center">
+
+### Delivery Performance, Delay Risk & Logistics Efficiency Analysis
+
+**Turning logistics data into measurable operational insights.**
+
+[GitHub](https://github.com/nitin25J/Delivery-performance-delay-risk-logistics-analysis) · [Live Dashboard](https://delivery-logistics-dashboard.streamlit.app/) · [Dataset](https://huggingface.co/datasets/Nitin25j/delivery-performance-logistics-public-data)
+
+</div>
+
