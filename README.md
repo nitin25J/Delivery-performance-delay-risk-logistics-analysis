@@ -434,3 +434,68 @@ Delivery-performance-delay-risk-logistics-analysis/
 
 
 
+## 9. Testing & Validation
+
+The project uses automated tests to validate data processing, analytics calculations, dashboard behavior and data-quality rules.
+
+### Testing Workflow
+
+```mermaid
+flowchart TD
+    A["Project Code"] --> B["pytest Test Suite"]
+    B --> C["Data Loader Tests"]
+    B --> D["Data Cleaning Tests"]
+    B --> E["EDA & Analytics Tests"]
+    B --> F["Dashboard & Theme Tests"]
+    B --> G["Validation Regression Tests"]
+
+    C --> H["Test Results"]
+    D --> H
+    E --> H
+    F --> H
+    G --> H
+
+    H --> I["78 Passed · 0 Failed"]
+
+    classDef process fill:#17365D,stroke:#4A90C2,color:#FFFFFF
+    classDef result fill:#28543F,stroke:#61A982,color:#FFFFFF
+
+    class A,B,C,D,E,F,G,H process
+    class I result
+```
+
+### Test Suite Summary
+
+| Test Area | Tests |
+|---|---:|
+| Analytics | 11 |
+| Dashboard | 8 |
+| Data Cleaning | 10 |
+| Data Loader | 6 |
+| Exploratory Data Analysis | 19 |
+| Public Dataset Loader | 6 |
+| Theme Manager | 13 |
+| Validation Regression | 5 |
+| **Total** | **78** |
+
+### Run Tests Locally
+
+From the repository root:
+
+```bash
+python -m pytest backend/tests -v
+```
+
+### Recorded Validation Result
+
+| Metric | Result |
+|---|---:|
+| Tests Passed | 78 |
+| Tests Failed | 0 |
+| Test Framework | pytest |
+| Dashboard Testing | Streamlit AppTest |
+
+The results above represent the recorded project validation run; rerun the test suite after making code changes to verify the current state.
+
+
+
