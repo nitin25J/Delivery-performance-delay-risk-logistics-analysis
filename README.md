@@ -499,3 +499,55 @@ The results above represent the recorded project validation run; rerun the test 
 
 
 
+## 10. Key Findings & Business Insights
+
+The analysis identifies differences in delivery outcomes across shipping modes, regions and customer segments.
+
+### Key Analytical Findings
+
+```mermaid
+flowchart TD
+    A["Logistics Performance Analysis"] --> B["Delivery Outcomes"]
+    A --> C["Shipping Mode"]
+    A --> D["Regional Performance"]
+    A --> E["Data Quality"]
+
+    B --> B1["42.51% On-Time"]
+    B --> B2["57.49% Delayed"]
+
+    C --> C1["Same Day: SMEI 88.12"]
+    C --> C2["Second Class: SMEI 51.32"]
+
+    D --> D1["South of USA: RDI 106.14"]
+    D --> D2["West Africa: RDI 94.33"]
+
+    E --> E1["180,519 Records"]
+    E --> E2["Zero Exact Duplicates"]
+
+    classDef main fill:#17365D,stroke:#4A90C2,color:#FFFFFF
+    classDef finding fill:#E8F1FA,stroke:#4A90C2,color:#17365D
+
+    class A main
+    class B,C,D,E,B1,B2,C1,C2,D1,D2,E1,E2 finding
+```
+
+### Findings at a Glance
+
+| Area | Finding | Interpretation |
+|---|---|---|
+| Delivery Performance | 42.51% on-time delivery | Less than half of eligible deliveries were on time |
+| Delivery Delays | Average positive delay of 1.60 days | Delayed deliveries exceeded scheduled duration by approximately 1.6 days on average |
+| Shipping Modes | SMEI ranged from 51.32 to 88.12 | Observed efficiency varied across shipping modes |
+| First Class | 100% delayed, with a one-day overrun | The observed records show a consistent one-day delay |
+| Regional Performance | RDI ranged from 94.33 to 106.14 | Regional delay performance differed from the overall cohort benchmark |
+| Data Quality | Zero exact duplicate rows | No exact duplicate records were detected |
+
+### Business Implications
+
+- **Delivery Monitoring:** Track delayed deliveries and positive delay duration to identify service-performance gaps.
+- **Shipping Strategy:** Compare shipping modes using delay rates and efficiency measures before making operational decisions.
+- **Regional Monitoring:** Investigate regions with higher-than-benchmark delay indices.
+- **Performance Reporting:** Use consistent cohorts and KPI definitions to support meaningful comparisons.
+
+> **Interpretation Note:** These are observational findings from the available dataset. They identify patterns and differences, not proven causes of delivery delays.
+
