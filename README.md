@@ -385,3 +385,52 @@ flowchart TD
 ---
 
 
+
+## 7. Project Directory Structure
+
+```text
+Delivery-performance-delay-risk-logistics-analysis/
+│
+├── backend/
+│   ├── src/
+│   │   ├── data_loader.py
+│   │   ├── data_cleaning.py
+│   │   ├── utils.py
+│   │   └── eda.py
+│   │
+│   ├── tests/
+│   │
+│   └── reports/
+│       └── phase8/
+│           ├── research_paper.md
+│           ├── executive_summary.md
+│           └── ieee_manuscript/
+│               └── research_paper_ieee.pdf
+│
+├── dataset/
+│   └── Dataset-related assets
+│
+├── frontend/
+│   └── Dashboard interface
+│
+├── .gitignore
+├── pytest.ini
+├── requirements.txt
+└── README.md
+```
+
+### Directory Overview
+
+| Directory / File | Purpose |
+|---|---|
+| `backend/src/` | Data ingestion, cleaning and exploratory analysis |
+| `backend/tests/` | Automated analytics and application tests |
+| `backend/reports/` | Research documentation and project reports |
+| `dataset/` | Dataset-related assets |
+| `frontend/` | Dashboard interface components |
+| `pytest.ini` | Pytest configuration |
+| `requirements.txt` | Python dependencies |
+| `.gitignore` | Excludes files from version control |
+
+
+
