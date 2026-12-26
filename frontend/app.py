@@ -53,7 +53,7 @@ def main() -> None:
     )
 
     p = bundle["palette"]
-    render_section_title("Executive KPI Snapshot (Current Filter Selection)")
+    render_section_title("Executive KPI Snapshot (Current Filter Selection)", icon="chart")
     if bundle["is_empty_filter"] or bundle["is_empty_eligible"]:
         render_empty_state(
             "No primary eligible records match the selected filters.",
@@ -86,6 +86,7 @@ def main() -> None:
                 fmt_int(bundle["eligible_count"]),
                 f"of {fmt_int(bundle['total_filtered_records'])} filtered records (COMPLETE &amp; non-canceled)",
                 p["navy"],
+                icon="package",
             )
         with c2:
             render_kpi_card(
@@ -93,20 +94,23 @@ def main() -> None:
                 fmt_pct(otd["on_time_delivery_rate_pct"], 4),
                 f"{fmt_int(otd['on_time_or_early_count'])} / {fmt_int(otd['denominator'])} (Early + Exact On Time)",
                 p["on_time"],
+                icon="check",
             )
         with c3:
             render_kpi_card(
                 "Avg Positive Delivery Delay",
                 fmt_days(delay["avg_positive_delay_days"], 4),
                 f"Delayed records only (n={fmt_int(delay['delayed_records_count'])})",
-                p["delayed"],
+                p["actual"],
+                icon="clock",
             )
         with c4:
             render_kpi_card(
                 "Late Delivery Risk Ratio",
                 fmt_pct(risk["late_delivery_risk_ratio_pct"], 4),
                 f"{fmt_int(risk['numerator_risk_1'])} / {fmt_int(risk['denominator'])} (source-supplied flag)",
-                p["actual"],
+                p["delayed"],
+                icon="alert",
             )
 
         c5, c6, c7 = st.columns(3)
@@ -116,13 +120,15 @@ def main() -> None:
                 ship_range,
                 f"Project-defined index (0–100; global max delay={fmt_days(bundle['global_max_positive_delay_days'], 1)})",
                 p["blue"],
+                icon="gauge",
             )
         with c6:
             render_kpi_card(
                 "Regional Delay Index Range",
                 reg_range,
                 f"100 = filtered cohort delay rate ({fmt_pct(bundle['overall_cohort_delay_rate_pct'], 2)})",
-                p["sky"],
+                p["blue"],
+                icon="globe",
             )
         with c7:
             render_kpi_card(
@@ -130,9 +136,10 @@ def main() -> None:
                 fmt_pct(bundle["cancellation_rate_pct"], 2),
                 f"{fmt_int(bundle['canceled_count'])} / {fmt_int(bundle['total_filtered_records'])} filtered records",
                 p["canceled"],
+                icon="ban",
             )
 
-    render_section_title("Dashboard Pages")
+    render_section_title("Dashboard Pages", icon="layers")
     row1 = st.columns(3)
     cards = [
         (

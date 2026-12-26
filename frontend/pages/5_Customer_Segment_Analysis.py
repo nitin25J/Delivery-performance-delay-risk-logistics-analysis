@@ -65,7 +65,7 @@ def main() -> None:
         return
 
     p = bundle["palette"]
-    render_section_title("Segment KPI Cards (Primary Cohort)")
+    render_section_title("Segment KPI Cards (Primary Cohort)", icon="users")
     cols = st.columns(len(valid_seg))
     for col, (_, row) in zip(cols, valid_seg.iterrows()):
         with col:
@@ -76,9 +76,10 @@ def main() -> None:
                 f"Index: {fmt_index(row['delay_index'], 2)} | "
                 f"Avg Delay: {fmt_days(row['avg_positive_delay_days_eligible'], 2)}",
                 p["navy"],
+                icon="users",
             )
 
-    render_section_title("Segment Performance Comparisons")
+    render_section_title("Segment Performance Comparisons", icon="chart")
     r1_l, r1_r = st.columns(2)
 
     segments = valid_seg["Customer Segment"].tolist()
@@ -191,7 +192,7 @@ def main() -> None:
         )
         st.plotly_chart(style_plotly_fig(fig_can, height=350), width="stretch")
 
-    render_section_title("Customer Segment Aggregate KPI Table")
+    render_section_title("Customer Segment Aggregate KPI Table", icon="layers")
     seg_table = seg_df.copy()
     seg_table["early_pct_eligible"] = (
         seg_table["early_eligible"] / seg_table["eligible_records"].replace(0, float("nan")) * 100.0

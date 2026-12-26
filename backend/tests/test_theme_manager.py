@@ -60,8 +60,28 @@ def test_build_theme_css_uses_stable_selectors_and_no_streamlit_red() -> None:
         assert 'data-baseweb="popover"' in css
         assert 'data-testid="stSidebar"' in css
         assert 'data-testid="stSegmentedControl"' in css
+        assert "@media (max-width: 1280px)" in css
         assert "@media (max-width: 1100px)" in css
         assert "@media (max-width: 768px)" in css
+        # High-specificity hero title & selected tag contrast overrides
+        assert ".stApp div.dash-header h1.hero-title" in css
+        assert 'span[data-baseweb="tag"]' in css
+
+    light_css = build_theme_css(LIGHT_MODE)
+    assert "#F6F9FF" in light_css
+    assert "#F0F5FC" in light_css
+    assert "#102B5C" in light_css
+    assert "#DBEAFE" in light_css
+    assert "#2563EB" in light_css
+    assert "#FFFFFF" in light_css
+
+    # Preserve Dark Mode palette colors unchanged from commit 5bc1f92
+    assert DARK_PALETTE["bg_page"] == "#0F172A"
+    assert DARK_PALETTE["bg_sidebar"] == "#162033"
+    assert DARK_PALETTE["bg_card"] == "#1E293B"
+    assert DARK_PALETTE["tag_bg"] == "#1E3A5F"
+    assert DARK_PALETTE["tag_text"] == "#E0F2FE"
+    assert DARK_PALETTE["accent"] == "#38BDF8"
 
 
 def test_plotly_fig_and_heatmap_adapt_to_both_modes() -> None:

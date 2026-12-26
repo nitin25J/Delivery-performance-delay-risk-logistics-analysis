@@ -66,7 +66,7 @@ def main() -> None:
     p = bundle["palette"]
     modes = valid_ship["Shipping Mode"].tolist()
 
-    render_section_title("Shipping Mode Comparative Charts")
+    render_section_title("Shipping Mode Comparative Charts", icon="truck")
     row1_l, row1_r = st.columns(2)
 
     with row1_l:
@@ -161,7 +161,7 @@ def main() -> None:
         )
         st.plotly_chart(style_plotly_fig(fig_can, height=355), width="stretch")
 
-    render_section_title("Shipping Mode Aggregate KPI Table")
+    render_section_title("Shipping Mode Aggregate KPI Table", icon="layers")
     display_cols = [
         "Shipping Mode",
         "eligible_records",

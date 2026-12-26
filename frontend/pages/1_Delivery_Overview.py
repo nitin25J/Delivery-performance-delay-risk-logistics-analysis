@@ -68,7 +68,7 @@ def main() -> None:
     all_df = cohorts["all_df"]
 
     # KPI Cards
-    render_section_title("Primary Executive KPIs")
+    render_section_title("Primary Executive KPIs", icon="chart")
     r1 = st.columns(3)
     with r1[0]:
         render_kpi_card(
@@ -76,6 +76,7 @@ def main() -> None:
             fmt_int(bundle["eligible_count"]),
             f"COMPLETE &amp; non-canceled ({fmt_pct(bundle['eligible_count'] / bundle['total_filtered_records'] * 100, 2)} of {fmt_int(bundle['total_filtered_records'])})",
             p["navy"],
+            icon="package",
         )
     with r1[1]:
         render_kpi_card(
@@ -83,6 +84,7 @@ def main() -> None:
             fmt_pct(otd["on_time_delivery_rate_pct"], 4),
             f"{fmt_int(otd['on_time_or_early_count'])} / {fmt_int(otd['denominator'])} (Early + Exact On Time)",
             p["on_time"],
+            icon="check",
         )
     with r1[2]:
         render_kpi_card(
@@ -90,6 +92,7 @@ def main() -> None:
             fmt_pct(otd["delayed_rate_pct"], 4),
             f"{fmt_int(otd['delayed_count'])} / {fmt_int(otd['denominator'])} (duration_diff &gt; 0)",
             p["delayed"],
+            icon="alert",
         )
 
     r2 = st.columns(3)
@@ -99,6 +102,7 @@ def main() -> None:
             fmt_days(delay["avg_positive_delay_days"], 4),
             f"Delayed records only ({fmt_int(delay['delayed_records_count'])}) | Median: {fmt_days(delay['median_positive_delay_days'], 1)}",
             p["actual"],
+            icon="clock",
         )
     with r2[1]:
         render_kpi_card(
@@ -106,6 +110,7 @@ def main() -> None:
             fmt_pct(risk["late_delivery_risk_ratio_pct"], 4),
             f"{fmt_int(risk['numerator_risk_1'])} / {fmt_int(risk['denominator'])} (source-supplied flag, not predictive)",
             p["blue"],
+            icon="gauge",
         )
     with r2[2]:
         render_kpi_card(
@@ -113,10 +118,11 @@ def main() -> None:
             fmt_pct(bundle["cancellation_rate_pct"], 2),
             f"{fmt_int(bundle['canceled_count'])} / {fmt_int(bundle['total_filtered_records'])} (all filtered records denom)",
             p["canceled"],
+            icon="ban",
         )
 
     # Row 1 charts: Duration classification & Delivery Status
-    render_section_title("Delivery Distributions")
+    render_section_title("Delivery Distributions", icon="layers")
     col_l, col_r = st.columns(2)
 
     with col_l:
@@ -164,7 +170,7 @@ def main() -> None:
         st.plotly_chart(style_plotly_fig(fig_st, height=360), width="stretch")
 
     # Actual vs Scheduled Duration comparison
-    render_section_title("Actual vs Scheduled Shipping Duration (Primary Cohort)")
+    render_section_title("Actual vs Scheduled Shipping Duration (Primary Cohort)", icon="clock")
     day_values = sorted(
         set(elig_df["Days for shipping (real)"].unique()).union(
             set(elig_df["Days for shipment (scheduled)"].unique())
@@ -197,7 +203,7 @@ def main() -> None:
     st.plotly_chart(style_plotly_fig(fig_cmp, height=360), width="stretch")
 
     # Cohort summary and reconciliation
-    render_section_title("Cohort Summary & Reconciliation")
+    render_section_title("Cohort Summary & Reconciliation", icon="package")
     cc1, cc2, cc3, cc4 = st.columns(4)
     with cc1:
         render_kpi_card(
@@ -244,7 +250,7 @@ def main() -> None:
         render_themed_dataframe(recon_display, hide_index=True)
 
     # Compact operational insights (strictly computed from live bundle)
-    render_section_title("Operational Highlights (Computed Dynamically)")
+    render_section_title("Operational Highlights (Computed Dynamically)", icon="info")
     ship_df = bundle["group_tables"]["shipping_mode"]
     top_eff = ship_df.dropna(subset=["shipping_mode_efficiency_index"]).sort_values(
         "shipping_mode_efficiency_index", ascending=False

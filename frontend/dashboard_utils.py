@@ -48,6 +48,7 @@ from frontend.theme_manager import (  # noqa: E402
     apply_theme,
     get_current_theme,
     get_heatmap_colorscale,
+    get_icon_svg,
     get_theme_palette,
     is_dark_mode,
     render_sidebar_theme_switcher,
@@ -147,13 +148,20 @@ def inject_dashboard_styles(theme: str | None = None) -> dict[str, str]:
     return apply_theme(theme)
 
 
-def render_page_header(title: str, subtitle: str) -> None:
-    """Render the unified navy gradient header banner."""
+def render_page_header(
+    title: str,
+    subtitle: str,
+    eyebrow: str = "Global Supply Chain Analytics",
+) -> None:
+    """Render the unified navy-to-blue gradient hero header with crisp white text."""
+    p = get_active_colors()
+    eyebrow_svg = get_icon_svg("truck")
     st.markdown(
         f"""
         <div class="dash-header">
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
+            <div class="hero-eyebrow">{eyebrow_svg}<span>{eyebrow}</span></div>
+            <h1 class="hero-title" style="color: {p['banner_text']} !important; -webkit-text-fill-color: {p['banner_text']} !important;">{title}</h1>
+            <p class="hero-subtitle" style="color: {p['banner_sub']} !important; -webkit-text-fill-color: {p['banner_sub']} !important;">{subtitle}</p>
         </div>
         """,
         unsafe_allow_html=True,
@@ -165,14 +173,26 @@ def render_kpi_card(
     value: str,
     subtext: str = "",
     accent: str | None = None,
+    icon: str | None = None,
 ) -> None:
-    """Render a clean styled KPI card using the active theme accent."""
+    """Render a clean styled KPI card with semantic accent and optional SVG icon."""
     border_color = accent or get_active_colors()["accent"]
     sub_html = f'<div class="kpi-sub">{subtext}</div>' if subtext else ""
+    icon_svg = get_icon_svg(icon) if icon else ""
+    icon_html = ""
+    if icon_svg:
+        badge_bg = f"{border_color}1A" if border_color.startswith("#") and len(border_color) == 7 else "rgba(37, 99, 235, 0.12)"
+        icon_html = (
+            f'<div class="kpi-icon-badge" style="background: {badge_bg}; color: {border_color};">'
+            f"{icon_svg}</div>"
+        )
     st.markdown(
         f"""
         <div class="kpi-card" style="border-top-color: {border_color};">
-            <div class="kpi-label">{label}</div>
+            <div class="kpi-top">
+                <div class="kpi-label">{label}</div>
+                {icon_html}
+            </div>
             <div class="kpi-value">{value}</div>
             {sub_html}
         </div>
@@ -194,15 +214,29 @@ def render_themed_dataframe(
     st.dataframe(styled, **kwargs)
 
 
-def render_section_title(text: str) -> None:
-    """Render a crisp horizontal-rule section heading."""
-    st.markdown(f'<div class="section-title">{text}</div>', unsafe_allow_html=True)
+def render_section_title(text: str, icon: str | None = None) -> None:
+    """Render a crisp horizontal-rule section heading with optional SVG icon."""
+    icon_svg = get_icon_svg(icon) if icon else ""
+    icon_html = f'<span class="section-title-icon">{icon_svg}</span>' if icon_svg else ""
+    st.markdown(
+        f'<div class="section-title">{icon_html}<span>{text}</span></div>',
+        unsafe_allow_html=True,
+    )
 
 
 def render_note(text: str, warning: bool = False) -> None:
-    """Render an informational or warning callout box."""
+    """Render an informational or warning callout box with a crisp SVG icon."""
     css_cls = "warn-box" if warning else "note-box"
-    st.markdown(f'<div class="{css_cls}">{text}</div>', unsafe_allow_html=True)
+    icon_svg = get_icon_svg("alert" if warning else "info")
+    st.markdown(
+        f"""
+        <div class="{css_cls}">
+            <span class="callout-icon">{icon_svg}</span>
+            <div class="callout-body">{text}</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_empty_state(message: str, detail: str = "") -> None:

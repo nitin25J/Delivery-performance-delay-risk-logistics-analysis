@@ -85,6 +85,7 @@ def main() -> None:
             fmt_pct(otd["delayed_rate_pct"], 4),
             f"{fmt_int(otd['delayed_count'])} / {fmt_int(otd['denominator'])} eligible",
             p["delayed"],
+            icon="alert",
         )
     with c2:
         render_kpi_card(
@@ -92,6 +93,7 @@ def main() -> None:
             fmt_days(delay["avg_positive_delay_days"], 4),
             f"Median: {fmt_days(delay['median_positive_delay_days'], 1)} | Max: {fmt_days(delay['max_positive_delay_days'], 1)}",
             p["actual"],
+            icon="clock",
         )
     with c3:
         render_kpi_card(
@@ -99,6 +101,7 @@ def main() -> None:
             fmt_days(delay["overall_mean_signed_duration_diff_days"], 4),
             f"Across all {fmt_int(delay['eligible_records'])} eligible records",
             p["navy"],
+            icon="gauge",
         )
     with c4:
         render_kpi_card(
@@ -106,9 +109,10 @@ def main() -> None:
             fmt_int(risk["risk_vs_duration_disagreements"]),
             f"Primary cohort (agreements: {fmt_int(risk['risk_vs_duration_agreements'])})",
             p["on_time"] if risk["risk_vs_duration_disagreements"] == 0 else p["delayed"],
+            icon="check" if risk["risk_vs_duration_disagreements"] == 0 else "alert",
         )
 
-    render_section_title("Duration Classification & Delay-Gap Distribution (Primary Cohort)")
+    render_section_title("Duration Classification & Delay-Gap Distribution (Primary Cohort)", icon="chart")
     col1, col2 = st.columns(2)
 
     with col1:
@@ -155,7 +159,7 @@ def main() -> None:
         )
         st.plotly_chart(style_plotly_fig(fig_hist, height=350), width="stretch")
 
-    render_section_title("Positive Delay Magnitude (Delayed Eligible Records Only)")
+    render_section_title("Positive Delay Magnitude (Delayed Eligible Records Only)", icon="clock")
     pos_df = elig_df[elig_df["duration_diff"] > 0]
     if pos_df.empty:
         render_empty_state("No delayed eligible records exist in the selected filter combination.")
@@ -180,7 +184,7 @@ def main() -> None:
         )
         st.plotly_chart(style_plotly_fig(fig_pos, height=330), width="stretch")
 
-    render_section_title("Source Late_delivery_risk vs Duration Classification")
+    render_section_title("Source Late_delivery_risk vs Duration Classification", icon="layers")
     h1, h2 = st.columns(2)
 
     for col_box, sub_df, title_text, scale_variant in [

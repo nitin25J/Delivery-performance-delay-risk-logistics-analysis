@@ -2,9 +2,10 @@
 
 Provides a single source of truth for:
 - Persistent theme state (``st.session_state``) across all five pages
-- Enterprise Light Mode and Dark Mode color palettes
-- Shared sidebar theme switcher control
-- Stable CSS generation (no hashed Emotion class names)
+- Premium enterprise Light Mode palette and preserved Dark Mode palette
+- Shared sidebar branding and theme switcher control
+- High-specificity CSS using stable ``data-testid`` / BaseWeb selectors
+- Minimal inline SVG icon helpers (zero external assets)
 - Theme-aware Plotly layout and heatmap colorscales
 - Theme-aware Pandas Styler formatting for ``st.dataframe``
 """
@@ -25,120 +26,205 @@ DEFAULT_THEME = LIGHT_MODE
 THEME_STATE_KEY = "dash_theme_mode"
 THEME_WIDGET_KEY = "_widget_dash_theme_mode"
 
+# Lightweight stroke SVG icons (16x16 viewBox, inherit currentColor)
+ICON_SVGS: dict[str, str] = {
+    "package": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M16.5 9.4 7.55 4.24"/><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4'
+        'A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>'
+        '<path d="M3.27 6.96 12 12.01l8.73-5.05"/><path d="M12 22.08V12"/></svg>'
+    ),
+    "check": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg>'
+    ),
+    "clock": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>'
+    ),
+    "alert": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>'
+        '<path d="M12 9v4"/><path d="M12 17h.01"/></svg>'
+    ),
+    "gauge": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>'
+    ),
+    "globe": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/>'
+        '<path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 '
+        '15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>'
+    ),
+    "ban": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="12" cy="12" r="10"/><path d="m4.9 4.9 14.2 14.2"/></svg>'
+    ),
+    "info": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'
+    ),
+    "chart": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>'
+    ),
+    "layers": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91'
+        'a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/>'
+        '<path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/>'
+        '<path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></svg>'
+    ),
+    "users": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/>'
+        '<circle cx="9" cy="7" r="4"/>'
+        '<path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>'
+    ),
+    "truck": (
+        '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" '
+        'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>'
+        '<path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624'
+        'l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>'
+        '<circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg>'
+    ),
+}
+
+# Premium Enterprise Light Mode color system
 LIGHT_PALETTE: dict[str, str] = {
     "mode": LIGHT_MODE,
     "color_scheme": "light",
     # Brand & accents
-    "navy": "#1B365D",
-    "navy_soft": "#2A4D7C",
-    "blue": "#2B6CB0",
+    "navy": "#102B5C",
+    "navy_soft": "#1B3F78",
+    "blue": "#2563EB",
     "sky": "#3B82F6",
-    "accent": "#1B365D",
-    "accent_secondary": "#2B6CB0",
-    "accent_hover": "#152C4E",
+    "accent": "#2563EB",
+    "accent_secondary": "#1B3F78",
+    "accent_hover": "#1D4ED8",
     # Semantic / chart series
-    "early": "#2E86AB",
-    "on_time": "#2F855A",
-    "delayed": "#C53030",
-    "canceled": "#64748B",
-    "actual": "#C05621",
-    "scheduled": "#2B6CB0",
+    "early": "#0284C7",
+    "on_time": "#059669",
+    "delayed": "#DC2626",
+    "canceled": "#6D629B",
+    "actual": "#D97706",
+    "scheduled": "#2563EB",
     "neutral": "#94A3B8",
-    "success": "#2F855A",
-    "warning": "#B7791F",
-    "error": "#C53030",
+    "success": "#059669",
+    "warning": "#D97706",
+    "error": "#DC2626",
     # Surfaces
-    "bg_page": "#F8FAFC",
-    "bg_sidebar": "#F1F5F9",
-    "bg_header": "#F8FAFC",
+    "bg_page": "#F6F9FF",
+    "bg_sidebar": "#F0F5FC",
+    "bg_header": "#F6F9FF",
     "bg_card": "#FFFFFF",
     "bg_elevated": "#FFFFFF",
     "bg_input": "#FFFFFF",
     "bg_popover": "#FFFFFF",
-    "bg_hover": "#E2E8F0",
-    "bg_hover_soft": "#EEF2F7",
-    # Banner
-    "banner_start": "#1B365D",
-    "banner_end": "#2A4D7C",
-    "banner_border": "#1B365D",
+    "bg_hover": "#E2ECFA",
+    "bg_hover_soft": "#EDF3FC",
+    # Hero banner (deep navy -> blue gradient with crisp pure-white text)
+    "banner_start": "#102B5C",
+    "banner_end": "#1B3F78",
+    "banner_accent": "#2563EB",
+    "banner_border": "#1B3F78",
     "banner_text": "#FFFFFF",
-    "banner_sub": "#E2E8F0",
-    "shadow_banner": "0 4px 12px rgba(27, 54, 93, 0.14)",
-    "shadow_card": "0 1px 4px rgba(15, 23, 42, 0.06)",
+    "banner_sub": "#E6EEF9",
+    "banner_badge_bg": "rgba(255, 255, 255, 0.14)",
+    "banner_badge_border": "rgba(255, 255, 255, 0.28)",
+    "banner_badge_text": "#F8FAFF",
+    "shadow_banner": "0 8px 24px rgba(16, 43, 92, 0.16)",
+    "shadow_card": "0 2px 10px rgba(16, 43, 92, 0.05)",
+    "shadow_card_hover": "0 6px 18px rgba(16, 43, 92, 0.10)",
     # Text
-    "heading": "#1B365D",
-    "text_primary": "#0F172A",
-    "text_secondary": "#334155",
-    "text_muted": "#475569",
-    "placeholder": "#64748B",
+    "heading": "#102B5C",
+    "text_primary": "#172B4D",
+    "text_secondary": "#334A6B",
+    "text_muted": "#52647D",
+    "placeholder": "#6B7C93",
     # Borders
-    "border": "#E2E8F0",
-    "border_strong": "#CBD5E1",
-    # Multiselect tags (enterprise navy-blue, never bright red)
-    "tag_bg": "#DCE8F7",
-    "tag_text": "#1B365D",
-    "tag_border": "#A3C2E8",
-    "tag_close": "#1B365D",
-    "tag_close_hover_bg": "#C2D8F2",
+    "border": "#DCE5F1",
+    "border_strong": "#C3D2E6",
+    # Multiselect tags (light blue bg, deep navy text — high contrast)
+    "tag_bg": "#DBEAFE",
+    "tag_hover_bg": "#BFDBFE",
+    "tag_text": "#102B5C",
+    "tag_border": "#93C5FD",
+    "tag_close": "#102B5C",
+    "tag_close_hover_bg": "#93C5FD",
     # Buttons
     "btn_bg": "#FFFFFF",
-    "btn_text": "#1B365D",
-    "btn_border": "#CBD5E1",
-    "btn_hover_bg": "#EBF2FA",
-    "btn_hover_border": "#2B6CB0",
-    "btn_hover_text": "#0F2942",
-    "btn_disabled_bg": "#F1F5F9",
-    "btn_disabled_text": "#94A3B8",
+    "btn_text": "#102B5C",
+    "btn_border": "#C3D2E6",
+    "btn_hover_bg": "#DBEAFE",
+    "btn_hover_border": "#2563EB",
+    "btn_hover_text": "#102B5C",
+    "btn_disabled_bg": "#EEF3FA",
+    "btn_disabled_text": "#8B9BB2",
     # Theme switcher
-    "switch_bg": "#E2E8F0",
-    "switch_border": "#CBD5E1",
-    "switch_active_bg": "#1B365D",
+    "switch_bg": "#E2ECFA",
+    "switch_border": "#C3D2E6",
+    "switch_active_bg": "#102B5C",
     "switch_active_text": "#FFFFFF",
-    "switch_inactive_text": "#334155",
+    "switch_inactive_text": "#334A6B",
     # Callouts & inline code
     "note_bg": "#EFF6FF",
-    "note_border": "#2B6CB0",
-    "note_text": "#0F172A",
-    "warn_bg": "#FEF3C7",
+    "note_border": "#2563EB",
+    "note_text": "#172B4D",
+    "warn_bg": "#FFFBEB",
     "warn_border": "#D97706",
     "warn_text": "#78350F",
     "info_bg": "#EFF6FF",
-    "info_border": "#2B6CB0",
-    "info_text": "#1E3A5F",
-    "error_bg": "#FEE2E2",
-    "error_border": "#C53030",
+    "info_border": "#2563EB",
+    "info_text": "#102B5C",
+    "error_bg": "#FEF2F2",
+    "error_border": "#DC2626",
     "error_text": "#7F1D1D",
-    "code_bg": "#E2E8F0",
-    "code_text": "#1B365D",
-    "code_border": "#CBD5E1",
-    # Tables
-    "table_header_bg": "#E2E8F0",
-    "table_header_text": "#0F172A",
+    "code_bg": "#E8F0FC",
+    "code_text": "#102B5C",
+    "code_border": "#C9DAEF",
+    # Tables (white surface, navy header, subtle alternating rows)
+    "table_header_bg": "#102B5C",
+    "table_header_text": "#FFFFFF",
     "table_row_bg": "#FFFFFF",
-    "table_row_alt_bg": "#F8FAFC",
-    "table_text": "#0F172A",
-    "table_border": "#CBD5E1",
+    "table_row_alt_bg": "#F6F9FF",
+    "table_text": "#172B4D",
+    "table_border": "#DCE5F1",
     # Plotly
     "plotly_template": "plotly_white",
     "chart_paper_bg": "#FFFFFF",
     "chart_plot_bg": "#FFFFFF",
-    "chart_grid": "#E2E8F0",
-    "chart_axis": "#CBD5E1",
-    "chart_text": "#0F172A",
-    "chart_muted": "#475569",
-    "chart_title": "#1B365D",
+    "chart_grid": "#E6EEF7",
+    "chart_axis": "#C3D2E6",
+    "chart_text": "#172B4D",
+    "chart_muted": "#52647D",
+    "chart_title": "#102B5C",
     "chart_hover_bg": "#FFFFFF",
-    "chart_hover_text": "#0F172A",
-    "chart_hover_border": "#CBD5E1",
-    "chart_ref_line": "#1B365D",
-    "chart_annotation_bg": "rgba(255, 255, 255, 0.90)",
-    "chart_annotation_border": "#CBD5E1",
-    "heatmap_text_color": "#0F172A",
+    "chart_hover_text": "#172B4D",
+    "chart_hover_border": "#C3D2E6",
+    "chart_ref_line": "#102B5C",
+    "chart_annotation_bg": "rgba(246, 249, 255, 0.94)",
+    "chart_annotation_border": "#C3D2E6",
+    "heatmap_text_color": "#102B5C",
     # Scrollbar
-    "scrollbar_track": "#F1F5F9",
-    "scrollbar_thumb": "#CBD5E1",
+    "scrollbar_track": "#F0F5FC",
+    "scrollbar_thumb": "#C3D2E6",
 }
 
+# Existing Dark Mode palette — intentionally preserved unchanged
 DARK_PALETTE: dict[str, str] = {
     "mode": DARK_MODE,
     "color_scheme": "dark",
@@ -174,11 +260,16 @@ DARK_PALETTE: dict[str, str] = {
     # Banner
     "banner_start": "#1E3A5F",
     "banner_end": "#172554",
+    "banner_accent": "#1E3A5F",
     "banner_border": "#334155",
     "banner_text": "#F8FAFC",
     "banner_sub": "#CBD5E1",
+    "banner_badge_bg": "rgba(56, 189, 248, 0.14)",
+    "banner_badge_border": "rgba(56, 189, 248, 0.30)",
+    "banner_badge_text": "#E0F2FE",
     "shadow_banner": "0 4px 16px rgba(2, 6, 23, 0.45)",
     "shadow_card": "0 2px 6px rgba(2, 6, 23, 0.35)",
+    "shadow_card_hover": "0 4px 12px rgba(2, 6, 23, 0.48)",
     # Text
     "heading": "#F1F5F9",
     "text_primary": "#E2E8F0",
@@ -190,6 +281,7 @@ DARK_PALETTE: dict[str, str] = {
     "border_strong": "#475569",
     # Multiselect tags (dark blue with crisp light text, zero bright red)
     "tag_bg": "#1E3A5F",
+    "tag_hover_bg": "#264B7A",
     "tag_text": "#E0F2FE",
     "tag_border": "#3B82F6",
     "tag_close": "#BAE6FD",
@@ -259,6 +351,11 @@ PALETTES: dict[str, dict[str, str]] = {
 }
 
 
+def get_icon_svg(name: str) -> str:
+    """Return a lightweight inline SVG string for a named icon, or empty string."""
+    return ICON_SVGS.get(name, "")
+
+
 def init_theme_state() -> str:
     """Initialize and normalize persistent theme mode in ``st.session_state``."""
     current = st.session_state.get(THEME_STATE_KEY)
@@ -304,14 +401,22 @@ def _sync_theme_widget() -> None:
 
 
 def render_sidebar_theme_switcher() -> str:
-    """Render a persistent Light / Dark Mode switcher at the top of the sidebar."""
+    """Render branded sidebar header and persistent Light / Dark Mode switcher."""
     current = init_theme_state()
     st.session_state[THEME_WIDGET_KEY] = current
+    brand_svg = get_icon_svg("truck")
 
     with st.sidebar:
         st.markdown(
-            '<div class="sidebar-brand-title">Logistics Analytics</div>'
-            '<div class="sidebar-brand-sub">Global Supply Chain Operations</div>',
+            f"""
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">{brand_svg}</div>
+                <div class="sidebar-brand-text">
+                    <div class="sidebar-brand-title">Logistics Analytics</div>
+                    <div class="sidebar-brand-sub">Global Supply Chain Operations</div>
+                </div>
+            </div>
+            """,
             unsafe_allow_html=True,
         )
         if hasattr(st, "segmented_control"):
@@ -343,8 +448,19 @@ def render_sidebar_theme_switcher() -> str:
 
 
 def build_theme_css(theme: str | None = None) -> str:
-    """Generate complete theme CSS using stable ``data-testid`` / BaseWeb selectors."""
+    """Generate complete theme CSS using stable ``data-testid`` / BaseWeb selectors.
+
+    Specificity is ordered intentionally so global typography rules never
+    override hero-banner text or selected multiselect chip colors.
+    """
     p = get_theme_palette(theme)
+    dark = is_dark_mode(theme)
+    focus_ring = "rgba(56, 189, 248, 0.25)" if dark else "rgba(37, 99, 235, 0.20)"
+    popover_shadow = (
+        "0 12px 28px rgba(2, 6, 23, 0.55)"
+        if dark
+        else "0 12px 28px rgba(16, 43, 92, 0.14)"
+    )
     return f"""
         <style>
             :root {{
@@ -357,6 +473,7 @@ def build_theme_css(theme: str | None = None) -> str:
                 --dash-muted: {p["text_muted"]};
                 --dash-border: {p["border"]};
                 --dash-accent: {p["accent"]};
+                --dash-navy: {p["navy"]};
             }}
 
             /* === Global App Surfaces === */
@@ -385,22 +502,22 @@ def build_theme_css(theme: str | None = None) -> str:
             }}
 
             .block-container {{
-                padding-top: 1.4rem;
+                padding-top: 1.35rem;
                 padding-bottom: 2.5rem;
                 max-width: 1440px;
             }}
 
-            /* === Base Typography & Markdown === */
-            .stApp h1, .stApp h2, .stApp h3, .stApp h4, .stApp h5, .stApp h6 {{
-                color: {p["heading"]} !important;
+            /* === Base Typography (scoped away from hero banner, tags & buttons) === */
+            .stApp [data-testid="stMarkdownContainer"] h1:not(.hero-title),
+            .stApp [data-testid="stMarkdownContainer"] h2,
+            .stApp [data-testid="stMarkdownContainer"] h3,
+            .stApp [data-testid="stMarkdownContainer"] h4,
+            .stApp [data-testid="stMarkdownContainer"] h5,
+            .stApp [data-testid="stMarkdownContainer"] h6 {{
+                color: {p["heading"]};
             }}
-            .stApp p,
-            .stApp li,
-            .stApp span:not([data-baseweb="tag"] span),
-            .stApp [data-testid="stMarkdownContainer"],
             .stApp [data-testid="stMarkdownContainer"] p,
-            .stApp [data-testid="stMarkdownContainer"] li,
-            .stApp [data-testid="stMarkdownContainer"] strong {{
+            .stApp [data-testid="stMarkdownContainer"] li {{
                 color: {p["text_primary"]};
             }}
             .stApp [data-testid="stCaptionContainer"],
@@ -412,14 +529,74 @@ def build_theme_css(theme: str | None = None) -> str:
             .stApp hr {{
                 border-color: {p["border"]} !important;
                 background-color: {p["border"]} !important;
+                opacity: 1 !important;
             }}
             .stApp code {{
                 background-color: {p["code_bg"]} !important;
                 color: {p["code_text"]} !important;
                 border: 1px solid {p["code_border"]} !important;
-                border-radius: 4px;
-                padding: 0.08rem 0.35rem;
-                font-size: 0.85em;
+                border-radius: 5px;
+                padding: 0.08rem 0.36rem;
+                font-size: 0.84em;
+                font-weight: 500;
+            }}
+
+            /* === Hero Banner Header (ultra-high specificity to guarantee pure white title) === */
+            .stApp div.dash-header,
+            div.dash-header {{
+                background: linear-gradient(125deg, {p["banner_start"]} 0%, {p["banner_end"]} 62%, {p["banner_accent"]} 100%) !important;
+                color: {p["banner_text"]} !important;
+                border: 1px solid {p["banner_border"]} !important;
+                padding: 1.4rem 1.75rem !important;
+                border-radius: 14px !important;
+                margin-bottom: 1rem !important;
+                box-shadow: {p["shadow_banner"]} !important;
+                position: relative;
+                overflow: hidden;
+            }}
+            .stApp div.dash-header .hero-eyebrow {{
+                display: inline-flex;
+                align-items: center;
+                gap: 0.4rem;
+                font-size: 0.71rem;
+                font-weight: 700;
+                letter-spacing: 0.09em;
+                text-transform: uppercase;
+                background: {p["banner_badge_bg"]};
+                border: 1px solid {p["banner_badge_border"]};
+                color: {p["banner_badge_text"]} !important;
+                padding: 0.22rem 0.65rem;
+                border-radius: 999px;
+                margin-bottom: 0.6rem;
+            }}
+            .stApp div.dash-header .hero-eyebrow svg {{
+                width: 13px;
+                height: 13px;
+                stroke: {p["banner_badge_text"]} !important;
+            }}
+            .stApp div.dash-header h1,
+            .stApp div.dash-header h1.hero-title,
+            .stApp [data-testid="stMarkdownContainer"] div.dash-header h1,
+            .stApp [data-testid="stMarkdownContainer"] div.dash-header h1 * {{
+                font-size: 1.58rem !important;
+                font-weight: 700 !important;
+                letter-spacing: -0.015em !important;
+                margin: 0 0 0.32rem 0 !important;
+                padding: 0 !important;
+                color: {p["banner_text"]} !important;
+                -webkit-text-fill-color: {p["banner_text"]} !important;
+                line-height: 1.24 !important;
+            }}
+            .stApp div.dash-header p,
+            .stApp div.dash-header p.hero-subtitle,
+            .stApp [data-testid="stMarkdownContainer"] div.dash-header p,
+            .stApp [data-testid="stMarkdownContainer"] div.dash-header p * {{
+                margin: 0 !important;
+                font-size: 0.92rem !important;
+                font-weight: 400 !important;
+                color: {p["banner_sub"]} !important;
+                -webkit-text-fill-color: {p["banner_sub"]} !important;
+                line-height: 1.4 !important;
             }}
 
             /* === Sidebar === */
@@ -433,29 +610,33 @@ def build_theme_css(theme: str | None = None) -> str:
             section[data-testid="stSidebar"] {{
                 border-right: 1px solid {p["border"]} !important;
             }}
-            section[data-testid="stSidebar"] h1,
-            section[data-testid="stSidebar"] h2,
-            section[data-testid="stSidebar"] h3,
-            section[data-testid="stSidebar"] h4,
+            @media (min-width: 992px) {{
+                section[data-testid="stSidebar"][aria-expanded="true"] {{
+                    min-width: 270px !important;
+                    max-width: 300px !important;
+                }}
+            }}
             section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] h3 {{
                 color: {p["heading"]} !important;
+                font-size: 0.98rem !important;
+                font-weight: 700 !important;
+                margin-bottom: 0.15rem !important;
             }}
-            section[data-testid="stSidebar"] p,
-            section[data-testid="stSidebar"] label,
             section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
-            section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] label,
-            section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p,
-            section[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] strong {{
-                color: {p["text_primary"]} !important;
+            section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] label {{
+                color: {p["heading"]} !important;
+                font-weight: 600 !important;
+                font-size: 0.83rem !important;
+            }}
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] {{
+                margin-bottom: 0.35rem !important;
             }}
             section[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
             section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p,
             section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] strong {{
                 color: {p["text_muted"]} !important;
-            }}
-            section[data-testid="stSidebar"] svg {{
-                fill: {p["text_secondary"]} !important;
-                color: {p["text_secondary"]} !important;
+                font-size: 0.78rem !important;
+                line-height: 1.38 !important;
             }}
             section[data-testid="stSidebar"] [data-testid="stTooltipIcon"] svg {{
                 color: {p["text_muted"]} !important;
@@ -466,46 +647,110 @@ def build_theme_css(theme: str | None = None) -> str:
                 margin: 0.75rem 0 !important;
             }}
 
+            /* Sidebar Brand Header */
+            .sidebar-brand {{
+                display: flex;
+                align-items: center;
+                gap: 0.65rem;
+                padding: 0.25rem 0 0.75rem 0;
+            }}
+            .sidebar-brand-icon {{
+                width: 34px;
+                height: 34px;
+                min-width: 34px;
+                border-radius: 9px;
+                background: linear-gradient(135deg, {p["banner_start"]} 0%, {p["banner_accent"]} 100%);
+                color: #FFFFFF;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                box-shadow: 0 3px 8px rgba(16, 43, 92, 0.18);
+            }}
+            .sidebar-brand-icon svg {{
+                width: 18px;
+                height: 18px;
+                stroke: #FFFFFF !important;
+            }}
             .sidebar-brand-title {{
-                font-size: 1.02rem;
+                font-size: 1rem;
                 font-weight: 700;
                 color: {p["heading"]};
                 letter-spacing: -0.01em;
-                margin-bottom: 0.1rem;
+                line-height: 1.2;
             }}
             .sidebar-brand-sub {{
-                font-size: 0.78rem;
+                font-size: 0.74rem;
                 color: {p["text_muted"]};
-                margin-bottom: 0.7rem;
+                line-height: 1.25;
             }}
 
-            /* Sidebar Multipage Nav */
+            /* Sidebar Multipage Nav + Subtle Icons */
             [data-testid="stSidebarNav"] {{
                 background-color: {p["bg_sidebar"]} !important;
                 border-bottom: 1px solid {p["border"]} !important;
-                padding-bottom: 0.45rem !important;
-                margin-bottom: 0.35rem !important;
+                padding: 0.4rem 0 0.55rem 0 !important;
+                margin-bottom: 0.3rem !important;
+            }}
+            [data-testid="stSidebarNav"] ul {{
+                gap: 0.15rem !important;
             }}
             [data-testid="stSidebarNav"] a {{
                 color: {p["text_secondary"]} !important;
-                border-radius: 6px !important;
-                margin: 0.1rem 0.4rem !important;
-                transition: background-color 0.15s ease, color 0.15s ease;
+                border-radius: 8px !important;
+                margin: 0.1rem 0.45rem !important;
+                padding: 0.42rem 0.65rem !important;
+                border-left: 3px solid transparent !important;
+                transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
             }}
             [data-testid="stSidebarNav"] a span {{
                 color: {p["text_secondary"]} !important;
+                font-size: 0.86rem !important;
             }}
             [data-testid="stSidebarNav"] a:hover {{
                 background-color: {p["bg_hover"]} !important;
+            }}
+            [data-testid="stSidebarNav"] a:hover span {{
                 color: {p["heading"]} !important;
             }}
             [data-testid="stSidebarNav"] a[aria-current="page"] {{
                 background-color: {p["tag_bg"]} !important;
                 border-left: 3px solid {p["accent"]} !important;
+                box-shadow: 0 1px 3px rgba(16, 43, 92, 0.06);
             }}
             [data-testid="stSidebarNav"] a[aria-current="page"] span {{
                 color: {p["tag_text"]} !important;
                 font-weight: 600 !important;
+            }}
+            [data-testid="stSidebarNav"] a[href$="/app"]::before,
+            [data-testid="stSidebarNav"] li:first-child a::before {{
+                content: "🏠";
+                margin-right: 0.45rem;
+                font-size: 0.85rem;
+            }}
+            [data-testid="stSidebarNav"] a[href*="Delivery_Overview"]::before {{
+                content: "🚚";
+                margin-right: 0.45rem;
+                font-size: 0.85rem;
+            }}
+            [data-testid="stSidebarNav"] a[href*="Delay_Risk"]::before {{
+                content: "⚠️";
+                margin-right: 0.45rem;
+                font-size: 0.85rem;
+            }}
+            [data-testid="stSidebarNav"] a[href*="Shipping_Mode"]::before {{
+                content: "🚢";
+                margin-right: 0.45rem;
+                font-size: 0.85rem;
+            }}
+            [data-testid="stSidebarNav"] a[href*="Regional_Analysis"]::before {{
+                content: "🌍";
+                margin-right: 0.45rem;
+                font-size: 0.85rem;
+            }}
+            [data-testid="stSidebarNav"] a[href*="Customer_Segment"]::before {{
+                content: "👥";
+                margin-right: 0.45rem;
+                font-size: 0.85rem;
             }}
             [data-testid="stSidebarCollapseButton"] button,
             [data-testid="collapsedControl"] button {{
@@ -513,11 +758,11 @@ def build_theme_css(theme: str | None = None) -> str:
                 background-color: transparent !important;
             }}
 
-            /* === Theme Switcher (Segmented Control & Radio fallback) === */
+            /* === Theme Switcher (Segmented Control) === */
             [data-testid="stSegmentedControl"] [data-baseweb="button-group"] {{
                 background-color: {p["switch_bg"]} !important;
                 border: 1px solid {p["switch_border"]} !important;
-                border-radius: 8px !important;
+                border-radius: 9px !important;
                 padding: 3px !important;
                 gap: 4px !important;
                 width: 100% !important;
@@ -529,85 +774,121 @@ def build_theme_css(theme: str | None = None) -> str:
                 border-radius: 6px !important;
                 font-size: 0.82rem !important;
                 font-weight: 600 !important;
-                padding: 0.35rem 0.5rem !important;
+                padding: 0.36rem 0.5rem !important;
                 transition: background-color 0.15s ease, color 0.15s ease !important;
                 box-shadow: none !important;
             }}
             [data-testid="stSegmentedControl"] button p,
             [data-testid="stSegmentedControl"] button span {{
                 color: inherit !important;
+                -webkit-text-fill-color: inherit !important;
             }}
             [data-testid="stSegmentedControl"] button:hover {{
                 background-color: {p["bg_hover"]} !important;
-                color: {p["text_primary"]} !important;
+                color: {p["heading"]} !important;
             }}
             [data-testid="stSegmentedControl"] button[aria-pressed="true"],
             [data-testid="stSegmentedControl"] button[kind="segmented_controlActive"] {{
                 background-color: {p["switch_active_bg"]} !important;
                 color: {p["switch_active_text"]} !important;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18) !important;
+                box-shadow: 0 2px 5px rgba(16, 43, 92, 0.22) !important;
             }}
             [data-testid="stSegmentedControl"] button[aria-pressed="true"] p,
             [data-testid="stSegmentedControl"] button[aria-pressed="true"] span,
             [data-testid="stSegmentedControl"] button[kind="segmented_controlActive"] p,
             [data-testid="stSegmentedControl"] button[kind="segmented_controlActive"] span {{
                 color: {p["switch_active_text"]} !important;
+                -webkit-text-fill-color: {p["switch_active_text"]} !important;
             }}
 
             /* === Filter Inputs & Multiselect === */
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
             [data-testid="stMultiSelect"] [data-baseweb="select"] > div,
             [data-testid="stSelectbox"] [data-baseweb="select"] > div {{
                 background-color: {p["bg_input"]} !important;
                 border: 1px solid {p["border_strong"]} !important;
-                border-radius: 8px !important;
+                border-radius: 9px !important;
                 color: {p["text_primary"]} !important;
                 min-height: 2.35rem !important;
                 transition: border-color 0.15s ease, box-shadow 0.15s ease;
             }}
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div:hover,
             [data-testid="stMultiSelect"] [data-baseweb="select"] > div:hover,
             [data-testid="stSelectbox"] [data-baseweb="select"] > div:hover {{
-                border-color: {p["accent_secondary"]} !important;
+                border-color: {p["accent"]} !important;
             }}
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within,
             [data-testid="stMultiSelect"] [data-baseweb="select"] > div:focus-within,
             [data-testid="stSelectbox"] [data-baseweb="select"] > div:focus-within {{
                 border-color: {p["accent"]} !important;
-                box-shadow: 0 0 0 2px rgba(43, 108, 176, 0.22) !important;
+                box-shadow: 0 0 0 3px {focus_ring} !important;
             }}
             [data-testid="stMultiSelect"] input,
             [data-testid="stSelectbox"] input {{
                 color: {p["text_primary"]} !important;
+                -webkit-text-fill-color: {p["text_primary"]} !important;
                 background-color: transparent !important;
                 caret-color: {p["text_primary"]} !important;
             }}
             [data-testid="stMultiSelect"] input::placeholder,
             [data-testid="stSelectbox"] input::placeholder {{
                 color: {p["placeholder"]} !important;
+                -webkit-text-fill-color: {p["placeholder"]} !important;
             }}
+            [data-baseweb="select"] > div > div:last-child svg,
+            [data-testid="stMultiSelect"] [data-baseweb="select"] [title="Clear value"],
+            [data-testid="stMultiSelect"] [data-baseweb="select"] [title="Clear all"],
             [data-baseweb="select"] svg {{
                 color: {p["text_secondary"]} !important;
                 fill: {p["text_secondary"]} !important;
             }}
 
-            /* Selected Multiselect Tags (NO bright red!) */
-            [data-baseweb="tag"] {{
+            /* Selected Multiselect Tags (high-specificity override over Streamlit primaryColor!) */
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] span[data-baseweb="tag"],
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] div[data-baseweb="tag"],
+            [data-testid="stMultiSelect"] [data-baseweb="select"] span[data-baseweb="tag"],
+            [data-testid="stMultiSelect"] [data-baseweb="select"] div[data-baseweb="tag"],
+            span[data-baseweb="tag"],
+            div[data-baseweb="tag"] {{
+                background: {p["tag_bg"]} !important;
                 background-color: {p["tag_bg"]} !important;
                 border: 1px solid {p["tag_border"]} !important;
                 border-radius: 6px !important;
                 color: {p["tag_text"]} !important;
                 margin: 2px 3px 2px 0 !important;
-                padding: 0 0.25rem !important;
+                padding: 0 0.28rem !important;
+                transition: background-color 0.12s ease, border-color 0.12s ease;
             }}
-            [data-baseweb="tag"] span {{
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"]:hover,
+            [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"]:hover,
+            span[data-baseweb="tag"]:hover {{
+                background: {p["tag_hover_bg"]} !important;
+                background-color: {p["tag_hover_bg"]} !important;
+                border-color: {p["accent"]} !important;
+            }}
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] span,
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] div,
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] span[title],
+            [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] *,
+            [data-baseweb="tag"] span,
+            [data-baseweb="tag"] span[title],
+            [data-baseweb="tag"] * {{
                 color: {p["tag_text"]} !important;
-                font-weight: 500 !important;
-                font-size: 0.78rem !important;
+                -webkit-text-fill-color: {p["tag_text"]} !important;
+                font-weight: 600 !important;
+                font-size: 0.77rem !important;
             }}
-            [data-baseweb="tag"] [role="presentation"],
-            [data-baseweb="tag"] svg {{
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] svg,
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] [role="presentation"],
+            [data-baseweb="tag"] svg,
+            [data-baseweb="tag"] svg path,
+            [data-baseweb="tag"] [role="presentation"] {{
                 color: {p["tag_close"]} !important;
                 fill: {p["tag_close"]} !important;
                 border-radius: 4px !important;
+                opacity: 1 !important;
             }}
+            section[data-testid="stSidebar"] [data-testid="stMultiSelect"] [data-baseweb="select"] [data-baseweb="tag"] [role="presentation"]:hover,
             [data-baseweb="tag"] [role="presentation"]:hover {{
                 background-color: {p["tag_close_hover_bg"]} !important;
             }}
@@ -623,21 +904,29 @@ def build_theme_css(theme: str | None = None) -> str:
             }}
             [data-baseweb="popover"] {{
                 border: 1px solid {p["border_strong"]} !important;
-                border-radius: 8px !important;
-                box-shadow: 0 10px 25px rgba(15, 23, 42, 0.22) !important;
+                border-radius: 9px !important;
+                box-shadow: {popover_shadow} !important;
                 overflow: hidden !important;
             }}
             [role="option"],
-            [data-baseweb="menu"] li {{
+            [role="option"] *,
+            [data-baseweb="menu"] li,
+            [data-baseweb="menu"] li * {{
                 background-color: {p["bg_popover"]} !important;
                 color: {p["text_primary"]} !important;
+                -webkit-text-fill-color: {p["text_primary"]} !important;
             }}
             [role="option"]:hover,
+            [role="option"]:hover *,
             [role="option"][aria-selected="true"],
+            [role="option"][aria-selected="true"] *,
             [data-baseweb="menu"] li:hover,
-            [data-baseweb="menu"] li[aria-selected="true"] {{
+            [data-baseweb="menu"] li:hover *,
+            [data-baseweb="menu"] li[aria-selected="true"],
+            [data-baseweb="menu"] li[aria-selected="true"] * {{
                 background-color: {p["bg_hover_soft"]} !important;
                 color: {p["heading"]} !important;
+                -webkit-text-fill-color: {p["heading"]} !important;
             }}
 
             /* Tooltips */
@@ -648,6 +937,7 @@ def build_theme_css(theme: str | None = None) -> str:
             }}
 
             /* === Buttons (Reset All Filters & Controls) === */
+            section[data-testid="stSidebar"] [data-testid="stButton"] button,
             [data-testid="stButton"] button,
             [data-testid="stBaseButton-secondary"] {{
                 background-color: {p["btn_bg"]} !important;
@@ -655,14 +945,17 @@ def build_theme_css(theme: str | None = None) -> str:
                 border: 1px solid {p["btn_border"]} !important;
                 border-radius: 8px !important;
                 font-weight: 600 !important;
-                font-size: 0.86rem !important;
-                padding: 0.42rem 0.85rem !important;
+                font-size: 0.85rem !important;
+                padding: 0.44rem 0.9rem !important;
+                box-shadow: 0 1px 2px rgba(16, 43, 92, 0.05) !important;
                 transition: all 0.15s ease !important;
             }}
             [data-testid="stButton"] button p,
             [data-testid="stButton"] button span {{
                 color: inherit !important;
+                -webkit-text-fill-color: inherit !important;
             }}
+            section[data-testid="stSidebar"] [data-testid="stButton"] button:hover,
             [data-testid="stButton"] button:hover,
             [data-testid="stBaseButton-secondary"]:hover {{
                 background-color: {p["btn_hover_bg"]} !important;
@@ -681,73 +974,91 @@ def build_theme_css(theme: str | None = None) -> str:
                 cursor: not-allowed !important;
             }}
 
-            /* === Banner Header === */
-            .dash-header {{
-                background: linear-gradient(135deg, {p["banner_start"]} 0%, {p["banner_end"]} 100%);
-                color: {p["banner_text"]};
-                border: 1px solid {p["banner_border"]};
-                padding: 1.15rem 1.5rem;
-                border-radius: 10px;
-                margin-bottom: 1.1rem;
-                box-shadow: {p["shadow_banner"]};
-            }}
-            .dash-header h1 {{
-                font-size: 1.55rem;
-                font-weight: 700;
-                margin: 0 0 0.25rem 0;
-                color: {p["banner_text"]} !important;
-                line-height: 1.25;
-            }}
-            .dash-header p {{
-                margin: 0;
-                font-size: 0.92rem;
-                color: {p["banner_sub"]} !important;
-            }}
-
-            /* === KPI Cards === */
+            /* === Premium KPI Cards === */
             .kpi-card {{
                 background: {p["bg_card"]};
                 border: 1px solid {p["border"]};
                 border-top: 3px solid {p["accent"]};
-                border-radius: 9px;
-                padding: 0.85rem 1rem;
+                border-radius: 12px;
+                padding: 0.95rem 1.05rem 0.9rem 1.05rem;
                 box-shadow: {p["shadow_card"]};
+                min-height: 118px;
                 height: 100%;
-                margin-bottom: 0.55rem;
-                transition: border-color 0.15s ease, box-shadow 0.15s ease;
+                margin-bottom: 0.65rem;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            }}
+            .kpi-card:hover {{
+                transform: translateY(-1px);
+                box-shadow: {p["shadow_card_hover"]};
+                border-color: {p["border_strong"]};
+            }}
+            .kpi-top {{
+                display: flex;
+                align-items: flex-start;
+                justify-content: space-between;
+                gap: 0.5rem;
+                margin-bottom: 0.42rem;
             }}
             .kpi-label {{
-                font-size: 0.76rem;
-                font-weight: 600;
-                text-transform: uppercase;
-                letter-spacing: 0.04em;
-                color: {p["text_muted"]};
-                margin-bottom: 0.25rem;
-            }}
-            .kpi-value {{
-                font-size: 1.52rem;
+                font-size: 0.72rem;
                 font-weight: 700;
-                color: {p["text_primary"]};
-                line-height: 1.15;
-                margin-bottom: 0.22rem;
-                word-break: break-word;
-            }}
-            .kpi-sub {{
-                font-size: 0.78rem;
+                text-transform: uppercase;
+                letter-spacing: 0.05em;
                 color: {p["text_muted"]};
                 line-height: 1.3;
             }}
+            .kpi-icon-badge {{
+                width: 28px;
+                height: 28px;
+                min-width: 28px;
+                border-radius: 8px;
+                display: inline-flex;
+                align-items: center;
+                justify-content: center;
+            }}
+            .kpi-icon-badge svg {{
+                width: 15px;
+                height: 15px;
+            }}
+            .kpi-value {{
+                font-size: 1.54rem;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+                color: {p["text_primary"]};
+                line-height: 1.15;
+                margin-bottom: 0.3rem;
+                word-break: break-word;
+            }}
+            .kpi-sub {{
+                font-size: 0.77rem;
+                color: {p["text_muted"]};
+                line-height: 1.35;
+            }}
 
-            /* === Callout & Insight Boxes === */
+            /* === Callout & Methodology Banners === */
+            .note-box,
+            .warn-box {{
+                display: flex;
+                align-items: flex-start;
+                gap: 0.65rem;
+                padding: 0.85rem 1.05rem;
+                border-radius: 10px;
+                font-size: 0.88rem;
+                line-height: 1.48;
+                margin: 0.55rem 0 1.15rem 0;
+                box-shadow: {p["shadow_card"]};
+            }}
             .note-box {{
                 background: {p["note_bg"]};
                 border: 1px solid {p["border"]};
                 border-left: 4px solid {p["note_border"]};
-                padding: 0.75rem 1rem;
-                border-radius: 0 8px 8px 0;
-                font-size: 0.88rem;
                 color: {p["note_text"]};
-                margin: 0.6rem 0 1rem 0;
+            }}
+            .note-box .callout-icon svg {{
+                stroke: {p["note_border"]} !important;
             }}
             .note-box strong, .note-box span, .note-box em {{
                 color: {p["note_text"]} !important;
@@ -756,21 +1067,33 @@ def build_theme_css(theme: str | None = None) -> str:
                 background: {p["warn_bg"]};
                 border: 1px solid {p["border"]};
                 border-left: 4px solid {p["warn_border"]};
-                padding: 0.75rem 1rem;
-                border-radius: 0 8px 8px 0;
-                font-size: 0.88rem;
                 color: {p["warn_text"]};
-                margin: 0.6rem 0 1rem 0;
+            }}
+            .warn-box .callout-icon svg {{
+                stroke: {p["warn_border"]} !important;
             }}
             .warn-box strong, .warn-box span, .warn-box em {{
                 color: {p["warn_text"]} !important;
+            }}
+            .callout-icon {{
+                margin-top: 0.12rem;
+                flex-shrink: 0;
+                display: inline-flex;
+            }}
+            .callout-icon svg {{
+                width: 17px;
+                height: 17px;
+            }}
+            .callout-body {{
+                flex: 1;
+                min-width: 0;
             }}
             .insight-box {{
                 background: {p["bg_card"]};
                 border: 1px solid {p["border"]};
                 border-left: 4px solid {p["accent"]};
-                border-radius: 0 8px 8px 0;
-                padding: 0.9rem 1.1rem;
+                border-radius: 0 10px 10px 0;
+                padding: 0.95rem 1.15rem;
                 margin-top: 0.55rem;
                 font-size: 0.9rem;
                 color: {p["text_primary"]};
@@ -784,39 +1107,63 @@ def build_theme_css(theme: str | None = None) -> str:
             .nav-card {{
                 background: {p["bg_card"]};
                 border: 1px solid {p["border"]};
-                border-radius: 9px;
-                padding: 0.95rem 1.05rem;
+                border-top: 3px solid {p["accent_secondary"]};
+                border-radius: 11px;
+                padding: 1rem 1.1rem;
                 height: 100%;
+                min-height: 112px;
                 margin-bottom: 0.65rem;
                 box-shadow: {p["shadow_card"]};
+                transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+            }}
+            .nav-card:hover {{
+                transform: translateY(-1px);
+                box-shadow: {p["shadow_card_hover"]};
+                border-color: {p["border_strong"]};
             }}
             .nav-card h4 {{
-                margin: 0 0 0.3rem 0;
+                margin: 0 0 0.35rem 0;
                 color: {p["heading"]} !important;
-                font-size: 0.98rem;
+                font-size: 0.96rem;
+                font-weight: 700;
             }}
             .nav-card p {{
                 margin: 0;
                 font-size: 0.84rem;
                 color: {p["text_muted"]} !important;
-                line-height: 1.4;
+                line-height: 1.45;
             }}
 
+            /* === Section Headings === */
             .section-title {{
-                font-size: 1.05rem;
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                font-size: 1.06rem;
                 font-weight: 700;
+                letter-spacing: -0.01em;
                 color: {p["heading"]};
-                margin: 1rem 0 0.5rem 0;
+                margin: 1.15rem 0 0.6rem 0;
                 border-bottom: 2px solid {p["border"]};
-                padding-bottom: 0.28rem;
+                padding-bottom: 0.36rem;
+            }}
+            .section-title-icon {{
+                display: inline-flex;
+                align-items: center;
+                color: {p["accent"]};
+            }}
+            .section-title-icon svg {{
+                width: 17px;
+                height: 17px;
+                stroke: {p["accent"]} !important;
             }}
 
             /* === Plotly Chart Cards === */
             [data-testid="stPlotlyChart"] {{
                 background-color: {p["chart_paper_bg"]} !important;
                 border: 1px solid {p["border"]} !important;
-                border-radius: 10px !important;
-                padding: 0.35rem 0.45rem !important;
+                border-radius: 12px !important;
+                padding: 0.45rem 0.55rem !important;
                 box-shadow: {p["shadow_card"]} !important;
                 overflow: hidden !important;
             }}
@@ -826,12 +1173,13 @@ def build_theme_css(theme: str | None = None) -> str:
             [data-testid="stExpander"] details {{
                 background-color: {p["bg_card"]} !important;
                 border: 1px solid {p["border"]} !important;
-                border-radius: 8px !important;
+                border-radius: 10px !important;
                 color: {p["text_primary"]} !important;
+                box-shadow: {p["shadow_card"]} !important;
             }}
             [data-testid="stExpander"] summary,
             [data-testid="stExpander"] summary p {{
-                color: {p["text_primary"]} !important;
+                color: {p["heading"]} !important;
                 font-weight: 600 !important;
             }}
             [data-testid="stExpander"] summary:hover {{
@@ -846,7 +1194,7 @@ def build_theme_css(theme: str | None = None) -> str:
             [data-testid="stAlert"] {{
                 background-color: {p["info_bg"]} !important;
                 border: 1px solid {p["info_border"]} !important;
-                border-radius: 8px !important;
+                border-radius: 10px !important;
                 color: {p["info_text"]} !important;
             }}
             [data-testid="stAlert"] p,
@@ -858,14 +1206,14 @@ def build_theme_css(theme: str | None = None) -> str:
             [data-testid="stDataFrame"] {{
                 background-color: {p["table_row_bg"]} !important;
                 border: 1px solid {p["table_border"]} !important;
-                border-radius: 8px !important;
-                padding: 2px !important;
+                border-radius: 10px !important;
+                padding: 3px !important;
                 box-shadow: {p["shadow_card"]} !important;
                 --gdg-bg-cell: {p["table_row_bg"]};
                 --gdg-bg-cell-medium: {p["table_row_alt_bg"]};
                 --gdg-bg-header: {p["table_header_bg"]};
-                --gdg-bg-header-has-focus: {p["bg_hover"]};
-                --gdg-bg-header-hovered: {p["bg_hover"]};
+                --gdg-bg-header-has-focus: {p["table_header_bg"]};
+                --gdg-bg-header-hovered: {p["banner_end"] if not dark else p["bg_hover"]};
                 --gdg-text-dark: {p["table_text"]};
                 --gdg-text-medium: {p["text_secondary"]};
                 --gdg-text-light: {p["text_muted"]};
@@ -878,13 +1226,14 @@ def build_theme_css(theme: str | None = None) -> str:
                 background-color: {p["table_row_bg"]} !important;
                 color: {p["table_text"]} !important;
                 border: 1px solid {p["table_border"]} !important;
-                border-radius: 8px;
+                border-radius: 10px;
                 overflow: hidden;
             }}
             [data-testid="stTable"] thead th {{
                 background-color: {p["table_header_bg"]} !important;
                 color: {p["table_header_text"]} !important;
                 border-bottom: 1px solid {p["table_border"]} !important;
+                padding: 0.65rem 0.75rem !important;
                 font-weight: 600;
             }}
             [data-testid="stTable"] tbody tr:nth-child(even) td {{
@@ -892,6 +1241,7 @@ def build_theme_css(theme: str | None = None) -> str:
             }}
             [data-testid="stTable"] tbody td {{
                 color: {p["table_text"]} !important;
+                padding: 0.55rem 0.75rem !important;
                 border-bottom: 1px solid {p["border"]} !important;
             }}
 
@@ -908,17 +1258,35 @@ def build_theme_css(theme: str | None = None) -> str:
                 border-radius: 4px;
             }}
 
-            /* === Responsive Breakpoints === */
-            @media (max-width: 1100px) {{
+            /* === Responsive Breakpoints (1440px, 1280px, <=1100px, <=768px) === */
+            @media (max-width: 1280px) {{
                 .block-container {{
-                    padding-left: 1.25rem;
-                    padding-right: 1.25rem;
+                    padding-left: 1.5rem;
+                    padding-right: 1.5rem;
                 }}
                 .kpi-value {{
-                    font-size: 1.32rem;
+                    font-size: 1.38rem;
                 }}
-                .dash-header h1 {{
-                    font-size: 1.35rem;
+                .stApp div.dash-header h1,
+                .stApp div.dash-header h1.hero-title {{
+                    font-size: 1.44rem !important;
+                }}
+            }}
+            @media (max-width: 1100px) {{
+                .block-container {{
+                    padding-left: 1.15rem;
+                    padding-right: 1.15rem;
+                }}
+                .kpi-card {{
+                    min-height: 112px;
+                    padding: 0.85rem 0.9rem;
+                }}
+                .kpi-value {{
+                    font-size: 1.28rem;
+                }}
+                .stApp div.dash-header h1,
+                .stApp div.dash-header h1.hero-title {{
+                    font-size: 1.32rem !important;
                 }}
             }}
             @media (max-width: 768px) {{
@@ -927,14 +1295,20 @@ def build_theme_css(theme: str | None = None) -> str:
                     padding-left: 0.75rem;
                     padding-right: 0.75rem;
                 }}
-                .dash-header {{
-                    padding: 0.9rem 1rem;
+                .stApp div.dash-header,
+                div.dash-header {{
+                    padding: 1rem 1.05rem !important;
                 }}
-                .dash-header h1 {{
-                    font-size: 1.18rem;
+                .stApp div.dash-header h1,
+                .stApp div.dash-header h1.hero-title {{
+                    font-size: 1.16rem !important;
                 }}
-                .dash-header p {{
-                    font-size: 0.82rem;
+                .stApp div.dash-header p,
+                .stApp div.dash-header p.hero-subtitle {{
+                    font-size: 0.82rem !important;
+                }}
+                .kpi-card {{
+                    min-height: auto;
                 }}
                 .kpi-value {{
                     font-size: 1.18rem;
@@ -984,7 +1358,7 @@ def get_heatmap_colorscale(
             [1.0, "#0369A1"],
         ]
     return [
-        [0.0, "#F1F5F9"],
+        [0.0, "#F0F5FC"],
         [0.35, "#DBEAFE"],
         [0.7, "#93C5FD"],
         [1.0, "#60A5FA"],
@@ -1013,7 +1387,7 @@ def style_plotly_fig(
             x=0.02,
             xanchor="left",
         ),
-        margin=dict(l=44, r=30, t=58, b=48),
+        margin=dict(l=46, r=30, t=58, b=48),
         legend=dict(
             orientation="h",
             yanchor="top",
@@ -1097,7 +1471,7 @@ def style_dataframe_for_theme(
 
     styler = (
         df.style.apply(_stripe_rows, axis=None)
-        .set_properties(**{"color": txt, "border-color": border})
+        .set_properties(**{"color": txt, "border-color": border, "padding": "6px 10px"})
         .set_table_styles(
             [
                 {
@@ -1107,6 +1481,7 @@ def style_dataframe_for_theme(
                         ("color", hdr_txt),
                         ("border-color", border),
                         ("font-weight", "600"),
+                        ("padding", "8px 10px"),
                     ],
                 },
                 {
@@ -1114,6 +1489,7 @@ def style_dataframe_for_theme(
                     "props": [
                         ("border-color", border),
                         ("color", txt),
+                        ("padding", "6px 10px"),
                     ],
                 },
             ]

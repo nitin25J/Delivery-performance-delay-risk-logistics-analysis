@@ -79,7 +79,7 @@ def main() -> None:
     overall_rate = bundle["overall_cohort_delay_rate_pct"]
     chart_height = max(360, 26 * len(valid_reg) + 120)
 
-    render_section_title("Regional Delay Rate & Delay Index")
+    render_section_title("Regional Delay Rate & Delay Index", icon="globe")
     col_l, col_r = st.columns(2)
 
     with col_l:
@@ -165,7 +165,7 @@ def main() -> None:
             )
             st.plotly_chart(style_plotly_fig(fig_idx, height=chart_height), width="stretch")
 
-    render_section_title("Sortable Regional KPI Table")
+    render_section_title("Sortable Regional KPI Table", icon="layers")
     display_cols = [
         "Order Region",
         "eligible_records",
