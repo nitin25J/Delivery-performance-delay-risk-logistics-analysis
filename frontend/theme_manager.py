@@ -407,18 +407,15 @@ def render_sidebar_theme_switcher() -> str:
     brand_svg = get_icon_svg("truck")
 
     with st.sidebar:
-        st.markdown(
-            f"""
-            <div class="sidebar-brand">
-                <div class="sidebar-brand-icon">{brand_svg}</div>
-                <div class="sidebar-brand-text">
-                    <div class="sidebar-brand-title">Logistics Analytics</div>
-                    <div class="sidebar-brand-sub">Global Supply Chain Operations</div>
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
+        brand_html = (
+            '<div class="sidebar-brand">'
+            f'<div class="sidebar-brand-icon">{brand_svg}</div>'
+            '<div class="sidebar-brand-text">'
+            '<div class="sidebar-brand-title">Logistics Analytics</div>'
+            '<div class="sidebar-brand-sub">Global Supply Chain Operations</div>'
+            "</div></div>"
         )
+        st.markdown(brand_html, unsafe_allow_html=True)
         if hasattr(st, "segmented_control"):
             chosen = st.segmented_control(
                 "Appearance",

@@ -262,20 +262,18 @@ def main() -> None:
     )
     render_themed_dataframe(audit_df, hide_index=True)
 
-    st.markdown(
-        f"""
-        <div class="insight-box">
-            <strong>Disagreement Summary:</strong> Inside the primary eligible cohort and all non-canceled records,
-            there are <strong>{fmt_int(nc_disagree)}</strong> disagreements between <code>Late_delivery_risk</code>
-            and <code>duration_diff &gt; 0</code>. Within canceled records, there are
-            <strong>{fmt_int(can_disagree)}</strong> total disagreements
-            (<code>duration_diff &gt; 0</code> with <code>risk=0</code>: {fmt_int(can_delayed_r0)};
-            <code>duration_diff &lt;= 0</code> with <code>risk=1</code>: {fmt_int(can_not_delayed_r1)}).
-            The source flag is never overwritten and is kept separate from duration-based KPIs.
-        </div>
-        """,
-        unsafe_allow_html=True,
+    insight_html = (
+        '<div class="insight-box">'
+        "<strong>Disagreement Summary:</strong> Inside the primary eligible cohort and all non-canceled records, "
+        f"there are <strong>{fmt_int(nc_disagree)}</strong> disagreements between <code>Late_delivery_risk</code> "
+        f"and <code>duration_diff &gt; 0</code>. Within canceled records, there are "
+        f"<strong>{fmt_int(can_disagree)}</strong> total disagreements "
+        f"(<code>duration_diff &gt; 0</code> with <code>risk=0</code>: {fmt_int(can_delayed_r0)}; "
+        f"<code>duration_diff &lt;= 0</code> with <code>risk=1</code>: {fmt_int(can_not_delayed_r1)}). "
+        "The source flag is never overwritten and is kept separate from duration-based KPIs."
+        "</div>"
     )
+    st.markdown(insight_html, unsafe_allow_html=True)
 
 
 if __name__ == "__main__":

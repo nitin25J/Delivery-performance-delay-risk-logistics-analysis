@@ -211,3 +211,79 @@ def test_theme_and_filters_persist_across_pages_and_reset_preserves_theme() -> N
     assert not at.exception
     assert not at.error
     assert at.session_state[THEME_STATE_KEY] == DARK_MODE
+
+
+@pytest.mark.skipif(not DEFAULT_PROCESSED_DATA_PATH.is_file(), reason="Local cleaned CSV unavailable")
+def test_cohort_summary_and_all_kpi_cards_have_no_commonmark_code_breaks() -> None:
+    """Prevent blank-line / 4-space-indent HTML breaks across Light and Dark modes."""
+    from streamlit.testing.v1 import AppTest
+
+    expected_cohort_cards = [
+        ("Primary Eligible (COMPLETE)", "59,491", "Used for primary KPIs"),
+        ("Non-COMPLETE Non-Canceled", "113,274", "CLOSED, PENDING, PROCESSING, etc."),
+        ("Non-Canceled Reference Total", "172,765", "Ref OTD: 42.71%"),
+        ("Canceled Records", "7,754", "Excluded from primary KPIs"),
+    ]
+
+    for script_path in ALL_SCRIPTS:
+        resolved = str(Path(script_path).resolve())
+        at = AppTest.from_file(resolved, default_timeout=45).run()
+        for mode in (LIGHT_MODE, DARK_MODE):
+            if mode == DARK_MODE:
+                at.session_state[THEME_STATE_KEY] = DARK_MODE
+                at.run()
+            assert not at.exception
+            assert not at.error
+
+            html_blocks = [
+                m.value
+                for m in at.markdown
+                if "<style>" not in m.value
+                and any(
+                    marker in m.value
+                    for marker in (
+                        '<div class="kpi-card"',
+                        '<div class="dash-header"',
+                        '<div class="note-box"',
+                        '<div class="warn-box"',
+                        '<div class="insight-box"',
+                        '<div class="sidebar-brand"',
+                    )
+                )
+            ]
+            assert html_blocks, f"Expected rendered HTML blocks in {script_path} ({mode})"
+            for block in html_blocks:
+                assert "\n\n" not in block, f"Blank line breaks HTML block in {script_path} ({mode})"
+                for line in block.splitlines():
+                    assert not line.startswith("    "), f"4-space indent creates code block in {script_path} ({mode}): {line!r}"
+
+            if script_path.endswith("1_Delivery_Overview.py"):
+                kpi_cards = [m.value for m in at.markdown if '<div class="kpi-card"' in m.value]
+                assert len(kpi_cards) == 10
+                cohort_cards = kpi_cards[-4:]
+                for card_html, (label, value, desc) in zip(cohort_cards, expected_cohort_cards):
+                    assert label in card_html
+                    assert f'<div class="kpi-value">{value}</div>' in card_html
+                    assert f'<div class="kpi-sub">{desc}</div>' in card_html
+                    assert "\n" not in card_html
+                    assert "```" not in card_html
+
+
+def test_compact_html_eliminates_blank_lines_and_indentation() -> None:
+    from frontend.dashboard_utils import _compact_html
+
+    raw = """
+        <div class="kpi-card">
+            <div class="kpi-top">
+                <div class="kpi-label">Test</div>
+
+            </div>
+            <div class="kpi-value">123</div>
+            <div class="kpi-sub">Sub</div>
+        </div>
+    """
+    compact = _compact_html(raw)
+    assert "\n" not in compact
+    assert "    " not in compact
+    assert '<div class="kpi-value">123</div>' in compact
+    assert '<div class="kpi-sub">Sub</div>' in compact

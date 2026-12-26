@@ -148,6 +148,16 @@ def inject_dashboard_styles(theme: str | None = None) -> dict[str, str]:
     return apply_theme(theme)
 
 
+def _compact_html(markup: str) -> str:
+    """Flatten multi-line HTML so CommonMark never creates indented code blocks.
+
+    CommonMark terminates a Type-6 HTML block on any blank line and interprets
+    subsequent lines indented by >= 4 spaces as literal ``<pre><code>`` text,
+    even when ``unsafe_allow_html=True`` is enabled in ``st.markdown``.
+    """
+    return " ".join(line.strip() for line in markup.splitlines() if line.strip())
+
+
 def render_page_header(
     title: str,
     subtitle: str,
@@ -156,16 +166,14 @@ def render_page_header(
     """Render the unified navy-to-blue gradient hero header with crisp white text."""
     p = get_active_colors()
     eyebrow_svg = get_icon_svg("truck")
-    st.markdown(
-        f"""
-        <div class="dash-header">
-            <div class="hero-eyebrow">{eyebrow_svg}<span>{eyebrow}</span></div>
-            <h1 class="hero-title" style="color: {p['banner_text']} !important; -webkit-text-fill-color: {p['banner_text']} !important;">{title}</h1>
-            <p class="hero-subtitle" style="color: {p['banner_sub']} !important; -webkit-text-fill-color: {p['banner_sub']} !important;">{subtitle}</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html = (
+        '<div class="dash-header">'
+        f'<div class="hero-eyebrow">{eyebrow_svg}<span>{eyebrow}</span></div>'
+        f'<h1 class="hero-title" style="color: {p["banner_text"]} !important; -webkit-text-fill-color: {p["banner_text"]} !important;">{title}</h1>'
+        f'<p class="hero-subtitle" style="color: {p["banner_sub"]} !important; -webkit-text-fill-color: {p["banner_sub"]} !important;">{subtitle}</p>'
+        "</div>"
     )
+    st.markdown(_compact_html(html), unsafe_allow_html=True)
 
 
 def render_kpi_card(
@@ -181,24 +189,23 @@ def render_kpi_card(
     icon_svg = get_icon_svg(icon) if icon else ""
     icon_html = ""
     if icon_svg:
-        badge_bg = f"{border_color}1A" if border_color.startswith("#") and len(border_color) == 7 else "rgba(37, 99, 235, 0.12)"
+        badge_bg = (
+            f"{border_color}1A"
+            if border_color.startswith("#") and len(border_color) == 7
+            else "rgba(37, 99, 235, 0.12)"
+        )
         icon_html = (
             f'<div class="kpi-icon-badge" style="background: {badge_bg}; color: {border_color};">'
             f"{icon_svg}</div>"
         )
-    st.markdown(
-        f"""
-        <div class="kpi-card" style="border-top-color: {border_color};">
-            <div class="kpi-top">
-                <div class="kpi-label">{label}</div>
-                {icon_html}
-            </div>
-            <div class="kpi-value">{value}</div>
-            {sub_html}
-        </div>
-        """,
-        unsafe_allow_html=True,
+    card_html = (
+        f'<div class="kpi-card" style="border-top-color: {border_color};">'
+        f'<div class="kpi-top"><div class="kpi-label">{label}</div>{icon_html}</div>'
+        f'<div class="kpi-value">{value}</div>'
+        f"{sub_html}"
+        "</div>"
     )
+    st.markdown(_compact_html(card_html), unsafe_allow_html=True)
 
 
 def render_themed_dataframe(
@@ -228,15 +235,13 @@ def render_note(text: str, warning: bool = False) -> None:
     """Render an informational or warning callout box with a crisp SVG icon."""
     css_cls = "warn-box" if warning else "note-box"
     icon_svg = get_icon_svg("alert" if warning else "info")
-    st.markdown(
-        f"""
-        <div class="{css_cls}">
-            <span class="callout-icon">{icon_svg}</span>
-            <div class="callout-body">{text}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html = (
+        f'<div class="{css_cls}">'
+        f'<span class="callout-icon">{icon_svg}</span>'
+        f'<div class="callout-body">{text}</div>'
+        "</div>"
     )
+    st.markdown(_compact_html(html), unsafe_allow_html=True)
 
 
 def render_empty_state(message: str, detail: str = "") -> None:
