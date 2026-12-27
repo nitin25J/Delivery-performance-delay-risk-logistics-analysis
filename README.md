@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🚚 Delivery Performance, Delay Risk & Logistics Efficiency Analysis
+# 🚚 Delivery Performance, Delay Risk & Logistics Efficiency Analysis.
 
 ### An End-to-End Global Supply Chain Analytics Platform
 
